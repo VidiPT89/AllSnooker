@@ -20,14 +20,6 @@ extension Game {
         }
     }
 
-    private var onValue: Int {
-        switch on {
-        case .red: return 1
-        case .colour: return 0
-        case .sequence(let v): return v
-        }
-    }
-
     mutating func playSnooker(_ shot: Shot, _ o: ShotOutcome, before: [Spot]) -> ShotReport {
         var report = ShotReport()
         let p = turn, q = other

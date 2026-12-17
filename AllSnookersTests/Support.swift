@@ -11,12 +11,22 @@ func world(_ table: TableKind = .international, _ balls: [(Int, Double, Double)]
 
 /// A finished shot made by hand, to test the rules without the physics.
 func outcome(_ events: [TableEvent], cue: Int = 0) -> ShotOutcome {
-    ShotOutcome(cue: cue, events: events.enumerated().map { TimedEvent(time: Double($0.offset) * 0.1, event: $0.element) })
+    ShotOutcome(cue: cue, events: events)
 }
 
 func hit(_ a: Int, _ b: Int) -> TableEvent { .balls(a, b, speed: 1, at: .zero) }
 func rail(_ id: Int, x: Double = 0.5) -> TableEvent { .cushion(id, speed: 1, at: Vec(x, 0.6), jaw: false) }
 func drop(_ id: Int, _ pocket: Int = 2) -> TableEvent { .pocket(id, pocket: pocket, speed: 1) }
+
+extension World {
+    /// Kinetic energy per unit of mass, spin included.
+    var energy: Double {
+        balls.filter { $0.state == .table }.reduce(0) { sum, b in
+            let spin = b.roll.lengthSquared + b.side * b.side
+            return sum + 0.5 * b.vel.lengthSquared + 0.2 * radius * radius * spin
+        }
+    }
+}
 
 extension Game {
     /// Plays a shot whose result is already known: the potted balls leave the table and the rest stay.

@@ -81,7 +81,6 @@ struct Pocket: Equatable {
 struct TableGeometry {
     struct Wall {
         let a: Vec
-        let b: Vec
         let normal: Vec
         let direction: Vec
         let length: Double
@@ -89,7 +88,6 @@ struct TableGeometry {
 
         init(_ a: Vec, _ b: Vec, normal: Vec, isJaw: Bool) {
             self.a = a
-            self.b = b
             self.normal = normal
             self.isJaw = isJaw
             length = (b - a).length

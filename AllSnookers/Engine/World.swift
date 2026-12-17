@@ -54,11 +54,6 @@ enum TableEvent: Equatable {
     case off(Int)
 }
 
-struct TimedEvent: Equatable {
-    let time: Double
-    let event: TableEvent
-}
-
 /// The balls on a table and the physics that moves them: a fixed step of 1/120 s,
 /// with the exact moment of every contact solved inside the step. No randomness.
 struct World {
@@ -77,7 +72,7 @@ struct World {
     var balls: [Ball]
     var rollingFriction: Double
     private(set) var time = 0.0
-    var events: [TimedEvent] = []
+    var events: [TableEvent] = []
     var recordsEvents = true
 
     var spec: TableSpec { geometry.spec }
@@ -278,32 +273,31 @@ struct World {
             }
             left -= best
             guard let hit = contact else { break }
-            let at = time + dt - left
             switch hit {
-            case .balls(let i, let j): bounce(i, j, at)
+            case .balls(let i, let j): bounce(i, j)
             case .wall(let i, let w):
                 let wall = geometry.walls[w]
-                cushion(i, normal: wall.normal, jaw: wall.isJaw, at)
+                cushion(i, normal: wall.normal, jaw: wall.isJaw)
             case .corner(let i, let c):
-                cushion(i, normal: (balls[i].pos - geometry.corners[c].centre).unit, jaw: true, at)
+                cushion(i, normal: (balls[i].pos - geometry.corners[c].centre).unit, jaw: true)
             case .pocket(let i, let h):
                 let speed = balls[i].vel.length
                 stop(i)
                 balls[i].state = .potted
-                note(.pocket(balls[i].id, pocket: h, speed: speed), at)
+                note(.pocket(balls[i].id, pocket: h, speed: speed))
             case .escaped(let i):
                 stop(i)
                 balls[i].state = .off
-                note(.off(balls[i].id), at)
+                note(.off(balls[i].id))
             }
         }
     }
 
-    private mutating func note(_ event: TableEvent, _ at: Double) {
-        if recordsEvents { events.append(TimedEvent(time: at, event: event)) }
+    private mutating func note(_ event: TableEvent) {
+        if recordsEvents { events.append(event) }
     }
 
-    private mutating func bounce(_ i: Int, _ j: Int, _ at: Double) {
+    private mutating func bounce(_ i: Int, _ j: Int) {
         let r = radius
         let n = (balls[j].pos - balls[i].pos).unit
         let t = n.perp
@@ -325,10 +319,10 @@ struct World {
         if vn > World.jumpSpeed * 0.86 && rel.length > World.jumpSpeed && abs(rel.dot(t)) > 0.28 * rel.length {
             balls[i].air = 0.6
         }
-        note(.balls(balls[i].id, balls[j].id, speed: vn, at: (balls[i].pos + balls[j].pos) / 2), at)
+        note(.balls(balls[i].id, balls[j].id, speed: vn, at: (balls[i].pos + balls[j].pos) / 2))
     }
 
-    private mutating func cushion(_ i: Int, normal n: Vec, jaw: Bool, _ at: Double) {
+    private mutating func cushion(_ i: Int, normal n: Vec, jaw: Bool) {
         let r = radius
         var b = balls[i]
         let vn = -b.vel.dot(n)
@@ -337,7 +331,7 @@ struct World {
             let id = b.id
             stop(i)
             balls[i].state = .off
-            note(.off(id), at)
+            note(.off(id))
             return
         }
         // Faster balls sink deeper in the rubber and give less back.
@@ -354,7 +348,7 @@ struct World {
         let into = b.roll.dot(axis)
         b.roll -= axis * (into * 0.92)
         balls[i] = b
-        note(.cushion(b.id, speed: vn, at: b.pos - n * r, jaw: jaw), at)
+        note(.cushion(b.id, speed: vn, at: b.pos - n * r, jaw: jaw))
     }
 
     /// Undoes the tiny overlaps that rounding leaves in tight clusters.
@@ -373,14 +367,6 @@ struct World {
                 balls[i].pos -= n * push
                 balls[j].pos += n * push
             }
-        }
-    }
-
-    /// Kinetic energy per unit of mass, spin included.
-    var energy: Double {
-        balls.filter { $0.state == .table }.reduce(0) { sum, b in
-            let spin = b.roll.lengthSquared + b.side * b.side
-            return sum + 0.5 * b.vel.lengthSquared + 0.2 * radius * radius * spin
         }
     }
 

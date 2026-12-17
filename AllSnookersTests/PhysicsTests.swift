@@ -9,7 +9,7 @@ final class PhysicsTests: XCTestCase {
     func testCollisionKeepsMomentumAndLosesALittleEnergy() {
         var w = world(.international, [(0, 0, 0), (1, 0.2, 0.02)])
         w.strike(0, Stroke(angle: 0, speed: 3))
-        while !w.events.contains(where: { if case .balls = $0.event { return true } else { return false } }) {
+        while !w.events.contains(where: { if case .balls = $0 { return true } else { return false } }) {
             let before = w
             w.step()
             if w.events.isEmpty { continue }
@@ -83,7 +83,7 @@ final class PhysicsTests: XCTestCase {
                 w.strike(0, Stroke(angle: hole.outward.angle, speed: 1.6, up: -0.2))
                 w.settle()
                 XCTAssertEqual(w.ball(1)?.state, .potted, "\(kind) \(hole.index)")
-                XCTAssertTrue(w.events.contains { if case .pocket(1, hole.index, _) = $0.event { return true } else { return false } })
+                XCTAssertTrue(w.events.contains { if case .pocket(1, hole.index, _) = $0 { return true } else { return false } })
             }
         }
     }
@@ -97,7 +97,7 @@ final class PhysicsTests: XCTestCase {
             var w = world(.snooker, [(0, 0.5, spec.halfWidth - 0.09)])
             w.strike(0, Stroke(angle: angle, speed: 4.5))
             w.settle(limit: 1.2)
-            let jaw = w.events.contains { if case .cushion(0, _, _, true) = $0.event { return true } else { return false } }
+            let jaw = w.events.contains { if case .cushion(0, _, _, true) = $0 { return true } else { return false } }
             if w.ball(0)?.state == .potted { accepted += 1 } else if jaw { refused += 1 }
         }
         XCTAssertGreaterThan(refused, 0)
@@ -196,7 +196,7 @@ final class PhysicsTests: XCTestCase {
         var real = w
         real.strike(0, stroke)
         while real.events.isEmpty { real.step() }
-        guard case .balls(_, _, _, let at) = real.events[0].event else { return XCTFail("no contact") }
+        guard case .balls(_, _, _, let at) = real.events[0] else { return XCTFail("no contact") }
         let ghost = Vec(0.3, 0.05) + (at - Vec(0.3, 0.05)) * 2
         XCTAssertEqual(preview.ghost!.x, ghost.x, accuracy: 1e-9)
         XCTAssertEqual(preview.ghost!.y, ghost.y, accuracy: 1e-9)

@@ -232,8 +232,8 @@ enum TableArt {
             c.fill(inner)
             cloth.ui.setFill()
             c.fill(nose)
-            weave(c, inner, s)
-            drawMarks(c, spec, s, pt)
+            weave(c, inner)
+            drawMarks(spec, s, pt)
             c.restoreGState()
 
             // Cushions, with their shadow on the bed
@@ -264,7 +264,7 @@ enum TableArt {
             }
 
             for hole in geometry.pockets { drawPocket(c, hole, s, pt, space) }
-            drawDiamonds(c, spec, s, pt)
+            drawDiamonds(spec, s, pt)
 
             // The lamp over the table
             c.saveGState()
@@ -340,7 +340,7 @@ enum TableArt {
         }
     }
 
-    private static func weave(_ c: CGContext, _ rect: CGRect, _ s: CGFloat) {
+    private static func weave(_ c: CGContext, _ rect: CGRect) {
         var rng = SeededRandom(seed: 5)
         let count = Int(rect.width * rect.height / 260)
         c.saveGState()
@@ -352,7 +352,7 @@ enum TableArt {
         c.restoreGState()
     }
 
-    private static func drawMarks(_ c: CGContext, _ spec: TableSpec, _ s: CGFloat, _ pt: (Vec) -> CGPoint) {
+    private static func drawMarks(_ spec: TableSpec, _ s: CGFloat, _ pt: (Vec) -> CGPoint) {
         let chalk = UIColor(white: 1, alpha: 0.42)
         chalk.setStroke()
         chalk.setFill()
@@ -433,7 +433,7 @@ enum TableArt {
         c.restoreGState()
     }
 
-    private static func drawDiamonds(_ c: CGContext, _ spec: TableSpec, _ s: CGFloat, _ pt: (Vec) -> CGPoint) {
+    private static func drawDiamonds(_ spec: TableSpec, _ s: CGFloat, _ pt: (Vec) -> CGPoint) {
         guard spec.kind != .snooker && spec.kind != .blackball else { return }
         let d = TableGeometry.cushionDepth + TableGeometry.frameWidth * 0.52
         var spots: [Vec] = []

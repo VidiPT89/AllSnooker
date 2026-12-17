@@ -7,11 +7,8 @@ enum Palette {
     static let orange = Color(hex: 0xF99C00)
     static let amber = Color(hex: 0xFCBB00)
     static let orangeDeep = Color(hex: 0xDD7400)
-    static let whitewash = Color(hex: 0xF7F3EA)
-    static let sand = Color(hex: 0xEDE2CB)
     static let danger = Color(hex: 0xEF4444)
     static let ok = Color(hex: 0x22C55E)
-    static let glow = Color(hex: 0xF99C00, opacity: 0.35)
 
     /// Screen background: ink in dark, whitewash in light.
     static let chrome = Color(dynamic: UIColor(hex: 0x0A0A0F), light: UIColor(hex: 0xF7F3EA))
@@ -146,21 +143,14 @@ struct SecondaryButtonStyle: ButtonStyle {
 struct IconButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var size: CGFloat = 44
-    var onImage = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: size * 0.4, weight: .bold, design: .rounded))
-            .foregroundStyle(onImage ? .white : Palette.text)
+            .foregroundStyle(Palette.text)
             .frame(width: size, height: size)
-            .background {
-                if onImage {
-                    Circle().fill(.ultraThinMaterial).environment(\.colorScheme, .dark)
-                } else {
-                    Circle().fill(Palette.surface)
-                }
-            }
-            .overlay(Circle().strokeBorder(onImage ? Color.white.opacity(0.18) : Palette.surfaceStroke, lineWidth: 1))
+            .background(Circle().fill(Palette.surface))
+            .overlay(Circle().strokeBorder(Palette.surfaceStroke, lineWidth: 1))
             .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
             .scaleEffect(!reduceMotion && configuration.isPressed ? 0.9 : 1)
             .animation(Motion.button, value: configuration.isPressed)

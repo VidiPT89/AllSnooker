@@ -198,6 +198,7 @@ struct ResultPanel: View {
             }
             .foregroundStyle(Palette.secondaryText)
             if g.config.mode == .snooker || g.config.mode == .carom { row(.pointsWord, g.points.map(String.init)) }
+            if g.config.mode == .carom { row(.innings, g.innings.map(String.init)) }
             row(.accuracy, g.stats.map { "\(Int(($0.accuracy * 100).rounded()))%" })
             row(.bestRun, g.stats.map { "\($0.bestRun)" })
             row(.fouls, g.stats.map { "\($0.fouls)" })

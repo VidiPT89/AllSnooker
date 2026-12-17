@@ -6,7 +6,7 @@ final class Haptics {
     static let shared = Haptics()
 
     enum Kind {
-        case light, medium, heavy, rigid, selection, success, warning
+        case light, medium, heavy, selection, success, warning
         /// A collision, by strength 0...1.
         case impact(Double)
     }
@@ -23,11 +23,12 @@ final class Haptics {
 
     private init() {}
 
+    /// Wakes the generators just before a shot, so that the first touch is not late.
     func prepare() {
         guard enabled else { return }
         soft.prepare()
         rigid.prepare()
-        selection.prepare()
+        heavy.prepare()
     }
 
     func play(_ kind: Kind) {
@@ -39,7 +40,6 @@ final class Haptics {
         case .light: light.impactOccurred(intensity: 0.7)
         case .medium: medium.impactOccurred()
         case .heavy: heavy.impactOccurred(intensity: 1)
-        case .rigid: rigid.impactOccurred(intensity: 1)
         case .selection: selection.selectionChanged()
         case .success: notice.notificationOccurred(.success)
         case .warning: notice.notificationOccurred(.warning)

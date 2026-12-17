@@ -187,6 +187,47 @@ final class EightBallTests: XCTestCase {
         }
     }
 
+    func testTheWhiteCrossesTheLineAfterAFoulOnTheBreak() {
+        for rules in [EightRules.portuguese, .international] {
+            var start = strict(rules)
+            let line = start.spec.baulkX
+            let behind = Vec(line - 0.2, 0.3), past = Vec(line + 0.3, 0.3)
+            start.scripted([hit(0, 1), drop(0)], moving: [1: behind, 2: past])
+            XCTAssertTrue(start.mustCrossLine)
+            XCTAssertFalse(start.legalTargets().contains(1))
+            XCTAssertTrue(start.legalTargets().contains(2))
+            func contact(_ id: Int, _ at: Vec) -> TableEvent { .balls(0, id, speed: 1, at: at) }
+            var g = start
+            XCTAssertEqual(g.scripted([contact(1, behind), rail(1)]).foul, .behindLine)
+            XCTAssertEqual(g.inHand, .anywhere)
+            XCTAssertFalse(g.mustCrossLine)
+            // Up the table first, and back: good.
+            g = start
+            XCTAssertNil(g.scripted([rail(0, x: 0.8), contact(1, behind), rail(1)]).foul)
+            g = start
+            XCTAssertNil(g.scripted([contact(2, past), rail(2)]).foul)
+            // Right past the line: what counts is where the ball was, not the point of contact.
+            g = start
+            g.balls[g.balls.firstIndex { $0.id == 2 }!].pos = Vec(line + 0.01, 0.3)
+            XCTAssertNil(g.scripted([contact(2, Vec(line - 0.01, 0.3)), rail(2)]).foul)
+            // Only the first shot.
+            XCTAssertNil(g.scripted([contact(1, behind), rail(1)]).foul)
+        }
+    }
+
+    func testABallThatDoesNotCountIsNotAPot() {
+        var g = game()
+        g.groups = [.low, .high]
+        g.turn = 0
+        g.visits = 1
+        g.scripted([hit(0, 2), drop(10)])
+        XCTAssertEqual(g.stats[0].pots, 0)
+        g.turn = 0
+        g.scripted([hit(0, 2), drop(2)])
+        XCTAssertEqual(g.stats[0].pots, 1)
+        XCTAssertEqual(g.stats[0].potShots, 1)
+    }
+
     func testTheBlackOnTheBreakInCompetition() {
         var g = strict(.portuguese)
         g.scripted([hit(0, 1), drop(8)])

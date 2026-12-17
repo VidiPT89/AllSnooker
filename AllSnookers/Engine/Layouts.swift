@@ -114,10 +114,10 @@ enum Challenges {
         Setup(table: .international, balls: 10, shots: 10, seed: 1123),
     ]
 
-    static func layout(_ index: Int) -> Layout {
-        let s = all[index]
-        return Layout.random(table: s.table, count: s.balls, shots: s.shots, seed: s.seed)
-    }
+    /// Laid out once: the list shows them all.
+    private static let layouts = all.map { Layout.random(table: $0.table, count: $0.balls, shots: $0.shots, seed: $0.seed) }
+
+    static func layout(_ index: Int) -> Layout { layouts[index] }
 }
 
 /// One table per calendar day, the same on every device.

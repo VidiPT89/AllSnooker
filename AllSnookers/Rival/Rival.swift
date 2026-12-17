@@ -9,8 +9,6 @@ struct Rival: Equatable {
     struct Plan: Equatable {
         var placement: Vec?
         var shot: Shot
-        /// What it meant to do, before the error of the hand.
-        var intended: Stroke
     }
 
     // MARK: Temper
@@ -134,7 +132,7 @@ struct Rival: Equatable {
             var g = game
             let placement = placements.first ?? nil
             if let placement { g.place(placement) }
-            searchSafeties(g, &rng) { score, shot in offer(score, placement, shot) }
+            searchSafeties(g) { score, shot in offer(score, placement, shot) }
         }
         guard let choice = best else { return lastResort(game, &rng) }
         return finish(choice.shot, placement: choice.placement, mode: game.config.mode, &rng)
@@ -145,7 +143,7 @@ struct Rival: Equatable {
         real.stroke.angle += rng.gaussian() * aimError(mode)
         real.stroke.speed *= max(0.5, 1 + rng.gaussian() * speedError)
         real.stroke.speed = min(real.stroke.speed, Power.maximum(mode, isBreak: true))
-        return Plan(placement: placement, shot: real, intended: shot.stroke)
+        return Plan(placement: placement, shot: real)
     }
 
     private func worth(_ game: Game, me: Int, report: ShotReport) -> Double {
@@ -204,7 +202,7 @@ struct Rival: Equatable {
         }
     }
 
-    private func searchSafeties(_ game: Game, _ rng: inout SeededRandom, _ offer: (Double, Shot) -> Void) {
+    private func searchSafeties(_ game: Game, _ offer: (Double, Shot) -> Void) {
         guard let cue = game.position(of: 0) else { return }
         let world = game.world()
         let r = world.radius

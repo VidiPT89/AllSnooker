@@ -1,7 +1,7 @@
 import Foundation
 
 extension Game {
-    mutating func playCarom(_ shot: Shot, _ o: ShotOutcome, before: [Spot]) -> ShotReport {
+    mutating func playCarom(_ o: ShotOutcome) -> ShotReport {
         var report = ShotReport()
         let p = turn
         isBreak = false

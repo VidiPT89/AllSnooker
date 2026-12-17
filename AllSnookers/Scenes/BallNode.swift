@@ -3,7 +3,6 @@ import simd
 
 /// A ball lit by a shader: the number, the stripe or the dots turn with the real rotation of the ball.
 final class BallNode: SKSpriteNode {
-    let id: Int
     private var rotation: simd_quatf
 
     private static let blank: SKTexture = {
@@ -66,7 +65,6 @@ final class BallNode: SKSpriteNode {
     static func setCloth(_ rgb: RGB) { shared.uniformNamed("u_cloth")?.vectorFloat3Value = rgb.simd }
 
     init(id: Int, look: BallLook, diameter: CGFloat) {
-        self.id = id
         // A different face up for each ball, the same on every launch.
         var rng = SeededRandom(seed: UInt64(id) &* 977 &+ 13)
         rotation = simd_quatf(angle: Float(rng.range(0.1, 0.75)), axis: simd_normalize(simd_float3(Float(rng.range(-1, 1)), Float(rng.range(-1, 1)), Float(rng.range(-0.6, 0.6)))))

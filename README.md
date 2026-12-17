@@ -40,7 +40,7 @@
 - ✅ Dark mode, Light mode and System mode, in Settings
 - ✅ Colour identity taken from [ividi.dev](https://ividi.dev/): burnt orange, amber and near-black
 - ✅ Synthesised sound (no audio files) and haptic feedback, both optional
-- ✅ VoiceOver labels, Reduce Motion support, a colour-blind mode with symbols on the balls, and layouts for iPhone and iPad
+- ✅ VoiceOver labels, Reduce Motion support, a colour-blind mode with symbols on the balls, aiming at any ball by VoiceOver action, and layouts for iPhone and iPad
 - ✅ Offline play, no accounts, no ads and no analytics
 
 ## 🛠️ Tech Stack
@@ -104,9 +104,11 @@ The engine, rules, rival, storage and text catalogue are tested on macOS, withou
 ./scripts/test.sh
 ```
 
-The checks cover collisions, slide and roll, follow and draw, cushions, pockets, that the same shot always gives the same result, groups and the end of the game in 8-Ball under every house rule and in competition, the options after a weak break, order of play and three fouls in 9-Ball, called shots and the last ball in 10-Ball, the free shot in Blackball, scoring, re-spotting, free ball and a tied frame in Snooker, counting in both forms of Carom, the rival at each level, the daily table for a given date, old saves, and that every user-facing string exists in both languages.
+The checks cover collisions, slide and roll, follow and draw, cushions, pockets, that the same shot always gives the same result, groups and the end of the game in 8-Ball under every house rule and in competition, the options after a weak break, the white that has to cross the line after a foul on the break, order of play and three fouls in 9-Ball, called shots and the last ball in 10-Ball, the free shot in Blackball, scoring, re-spotting, free ball and a tied frame in Snooker, counting in both forms of Carom, the rival at each level, the daily table for a given date, old saves, and that every user-facing string exists in both languages.
 
-In Xcode, `⌘U` runs those same tests plus interface tests on the simulator: the opening presentation, starting, pausing and leaving a match, a real drag and release on the table, switching language and appearance, player names, erasing progress, the collection and records on a fresh install, an academy lesson, and landscape on iPad.
+The same checks and a build for iOS run on GitHub with every push.
+
+In Xcode, `⌘U` runs those same tests plus interface tests on the simulator: the opening presentation, starting, pausing and leaving a match, the question before a saved match is replaced, a real drag and release on the table, switching language and appearance, player names, erasing progress, the collection and records on a fresh install, an academy lesson, and landscape on iPad.
 
 ## 📚 Rules
 

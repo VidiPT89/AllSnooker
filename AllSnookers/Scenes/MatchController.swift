@@ -160,7 +160,6 @@ final class MatchController {
 
     // MARK: Who plays
 
-    var table: TableKind { world.spec.kind }
     var cueBall: Int { game?.cueBall ?? 0 }
 
     var rival: Rival? {
@@ -317,6 +316,26 @@ final class MatchController {
         refreshGuide()
     }
 
+    /// Balls VoiceOver can aim at, one action for each.
+    var aimChoices: [Int] {
+        let ids = targets.isEmpty ? world.balls.filter { $0.id != cueBall && $0.state == .table }.map(\.id) : targets
+        return Array(ids.prefix(8))
+    }
+
+    /// Aims at a ball without the fingers: on the line of its easiest pot, or at its centre when it has none.
+    func aim(atBall id: Int) {
+        guard canAct, let cue = world.ball(cueBall)?.pos, let ball = world.ball(id) else { return }
+        let line = ShotFinder.direct(world, cue: cue, cueID: cueBall, targets: [id])
+            .max { ShotFinder.chance($0, in: world, sigma: 0.006) < ShotFinder.chance($1, in: world, sigma: 0.006) }
+        aim = line?.angle ?? (ball.pos - cue).angle
+        if needsCall || nominates {
+            calledBall = id
+            calledPocket = needsCall ? line?.pocket : nil
+            manualCall = true
+        }
+        refreshGuide()
+    }
+
     /// A tap on the table: names a ball or a pocket when the rules ask for it, or aims there.
     func tap(_ p: Vec) {
         guard canAct else { return }
@@ -386,7 +405,8 @@ final class MatchController {
 
     /// Moves a ball with the finger. It snaps to the closest valid point.
     func move(_ id: Int, to p: Vec) {
-        guard let i = world.index(of: id) else { return }
+        // A finger can still be on the white when another one releases the shot.
+        guard canAct, let i = world.index(of: id) else { return }
         let target: Vec
         if var g = game, id == 0 {
             g.place(p)
@@ -423,6 +443,7 @@ final class MatchController {
 
     private func strike(_ shot: Shot, pull p: Double) {
         pending = shot
+        Haptics.shared.prepare()
         pull = p
         strikeProgress = 0
         phase = .striking
@@ -462,7 +483,7 @@ final class MatchController {
             if strikeProgress >= 1 { launch() }
         case .rolling: roll(dt)
         case .replay: rollReplay(dt)
-        case .aiming where demoShot: tickDemo(dt)
+        case .aiming where demoShot: tickRival(dt)
         case .aiming:
             // The cue follows the bar with a little weight.
             pull += (power - pull) * min(1, dt * 22)
@@ -493,7 +514,7 @@ final class MatchController {
 
     private func playEvents() {
         while seen < world.events.count {
-            let item = world.events[seen].event
+            let item = world.events[seen]
             seen += 1
             switch item {
             case .balls(_, _, let speed, _):
@@ -539,6 +560,7 @@ final class MatchController {
     private func finishMatchShot(_ shot: Shot, _ o: ShotOutcome) {
         let player = game!.turn
         let oldRun = game!.run
+        let opening = game!.isBreak
         let report = game!.play(shot, outcome: o, world: world)
         let g = game!
         for notice in report.notices { show(text(notice), foul: isBad(notice)) }
@@ -550,10 +572,13 @@ final class MatchController {
         }
         onShot?(g)
 
-        let potted = o.potted.first { $0.ball != 0 }?.ball
-        let wins = report.frameWinner == player && potted != nil
+        let pots = o.potted.map(\.ball).filter { $0 != 0 }
+        let won = report.frameWinner == player
+        // The replay of a win follows the ball that won it.
+        let potted = (won ? pots.first { $0 == decider } : nil) ?? pots.first
+        let wins = won && potted != nil
         let half = mode == .snooker && oldRun < 50 && g.stats[player].bestRun >= 50 && report.points > 0
-        let fancy = report.foul == nil && !before.balls.isEmpty && potted != nil && shot.stroke.speed > 0.5 && !wasBreak(o)
+        let fancy = report.foul == nil && potted != nil && shot.stroke.speed > 0.5 && !opening && (report.keepsTurn || won)
             && ((o.bankCount[potted!] ?? 0) >= 2 || (o.combined.contains(potted!) && o.firstContact != potted))
         if fancy || half { show(copy[.greatShot], foul: false) }
         let next: () -> Void = { [weak self] in
@@ -575,7 +600,15 @@ final class MatchController {
         }
     }
 
-    private func wasBreak(_ o: ShotOutcome) -> Bool { before.balls.filter { $0.state == .table }.count >= 15 && mode != .snooker && o.railed.count > 3 }
+    /// The ball that ends a frame.
+    private var decider: Int {
+        switch mode {
+        case .nineBall: return 9
+        case .tenBall: return 10
+        case .snooker: return Snooker.ball(value: 7)
+        default: return 8
+        }
+    }
 
     private func finishLooseShot(_ o: ShotOutcome) {
         if o.cuePotted || o.off.contains(0) {
@@ -583,7 +616,7 @@ final class MatchController {
             SoundEngine.shared.play(.foul)
         }
         switch kind {
-        case .lesson(let lesson):
+        case .lesson:
             guard let drill else { return }
             let v = drill.judge(o, final: world)
             verdict = v
@@ -596,7 +629,6 @@ final class MatchController {
             } else {
                 Haptics.shared.play(.warning)
             }
-            _ = lesson
         case .challenge, .daily:
             run?.apply(o)
             bringCueBack()
@@ -655,13 +687,11 @@ final class MatchController {
         world = before
         previous = world.balls.map(\.pos)
         tableRevision += 1
-        world.strike(cueBallOfReplay(shot), shot.stroke)
+        world.strike(cueBall, shot.stroke)
         seen = 0
         accumulator = 0
         phase = .replay
     }
-
-    private func cueBallOfReplay(_ shot: Shot) -> Int { mode == .carom ? (before.ball(cueBall)?.id ?? 0) : 0 }
 
     private func rollReplay(_ dt: Double) {
         advance(dt * 0.42)
@@ -744,14 +774,12 @@ final class MatchController {
                 self.demoShot = false
                 return
             }
-            self.rivalPlan = Rival.Plan(placement: nil, shot: Shot(stroke: stroke), intended: stroke)
+            self.rivalPlan = Rival.Plan(placement: nil, shot: Shot(stroke: stroke))
             self.up = stroke.up
             self.across = stroke.across
         }
     }
 
-    private func tickDemo(_ dt: Double) { tickRival(dt) }
-    var isDemo: Bool { demoShot }
 
     func nextAttempt() {
         guard verdict != nil, case .lesson(let lesson) = kind else { return }
@@ -779,8 +807,6 @@ final class MatchController {
         tableRevision += 1
         ballsOnTable = world.balls.count
     }
-
-    var lessonStroke: Stroke? { drill?.reference }
 
     // MARK: Practice
 
@@ -886,8 +912,6 @@ final class MatchController {
         case .weakBreak: return copy[.weakBreakNotice]
         case .respottedTen: return copy[.respottedTen]
         case .onBlack: return copy[.onBlackNotice]
-        case .tableOpen: return copy[.openTable]
-        case .run(let n): return copy(.breakRun, n)
         }
     }
 }

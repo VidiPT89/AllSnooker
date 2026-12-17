@@ -2,7 +2,7 @@ import Foundation
 
 /// 8-Ball, by café, Portuguese competition or international rules, and Blackball.
 extension Game {
-    mutating func playGroups(_ shot: Shot, _ o: ShotOutcome) -> ShotReport {
+    mutating func playGroups(_ shot: Shot, _ o: ShotOutcome, before: [Spot]) -> ShotReport {
         var report = ShotReport()
         let p = turn, q = other
         let wasBreak = isBreak
@@ -11,6 +11,10 @@ extension Game {
         let strict = blackball || config.eightRules != .cafe
         isBreak = false
         freeShot = false
+        // After a foul on the break, a ball behind the line is only good once the white has been past it.
+        func isBehind(_ id: Int) -> Bool { before.first { $0.id == id }.map { $0.pos.x <= spec.baulkX + 1e-9 } ?? false }
+        let stayedBehind = mustCrossLine && isBehind(0) && o.reach <= spec.baulkX && o.firstContact.map(isBehind) == true
+        mustCrossLine = false
 
         // The state before the shot: the balls that dropped were still there.
         let gone = o.potted.map(\.ball) + o.off
@@ -24,7 +28,8 @@ extension Game {
         } else if !o.off.isEmpty {
             foul = .offTable
         } else if let first = o.firstContact {
-            if !wasBreak && !wasFree {
+            if stayedBehind { foul = .behindLine }
+            if foul == nil && !wasBreak && !wasFree {
                 if let mine {
                     if onBlack ? first != 8 : !mine.contains(first) { foul = .wrongBall }
                 } else if first == 8 {
@@ -102,6 +107,7 @@ extension Game {
             } else if strict && wasBreak {
                 // Behind the line, or from where it stopped if it is still on the table.
                 inHand = .baulk
+                mustCrossLine = true
                 report.notices.append(.ballInHand)
             } else if strict {
                 inHand = .anywhere

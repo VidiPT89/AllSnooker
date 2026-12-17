@@ -73,6 +73,22 @@ final class AllSnookersUITests: XCTestCase {
         XCTAssertFalse(element("rules.done").exists)
     }
 
+    func testANewMatchAsksBeforeLosingTheSavedOne() {
+        launch()
+        startMatchForTwo()
+        element("match.pause").tap()
+        wait("pause.leave").tap()
+        wait("home.resume")
+        wait("home.friend").tap()
+        reach("setup.start").tap()
+        app.alerts.buttons["Cancel"].tap()
+        XCTAssertFalse(element("match.pause").exists)
+        reach("setup.start").tap()
+        app.alerts.buttons["Start another"].tap()
+        // The rules card only shows once per game.
+        wait("match.pause")
+    }
+
     func testARealShot() {
         launch()
         startMatchForTwo()

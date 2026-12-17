@@ -31,6 +31,8 @@ final class AppModel {
     }
 
     private(set) var savedMatch: Game?
+    /// A match waiting for a yes, because it takes the place of the saved one.
+    var waiting: MatchConfig?
     var path: [Route] = []
     var session: MatchSession?
     var introDone: Bool
@@ -79,7 +81,12 @@ final class AppModel {
 
     // MARK: Playing
 
+    /// Starts a match, after asking when there is one in progress.
     func play(_ config: MatchConfig) {
+        if savedMatch == nil { start(config) } else { waiting = config }
+    }
+
+    func start(_ config: MatchConfig) {
         var c = config
         c.house = settings.house
         c.cloth = settings.cloth

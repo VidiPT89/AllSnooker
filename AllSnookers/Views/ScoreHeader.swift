@@ -3,10 +3,8 @@ import SwiftUI
 /// The live scoreboard. The plate of whoever plays lights up and grows.
 struct ScoreHeader: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.horizontalSizeClass) private var width
     @Environment(\.verticalSizeClass) private var height
     let controller: MatchController
-    let compact: Bool
     let pause: () -> Void
 
     private var flat: Bool { height == .compact }
@@ -195,7 +193,7 @@ private struct StatusLine: View {
                 }
             case .carom:
                 icon(g.turn, g)
-                Text(t.name(.carom, g.config.carom))
+                Text(t.name(g.config.carom))
             }
         }
     }

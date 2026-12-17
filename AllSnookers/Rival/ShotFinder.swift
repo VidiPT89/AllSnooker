@@ -122,7 +122,7 @@ enum ShotFinder {
             w.strike(cue, stroke)
             w.settle()
             let dropped = w.events.contains {
-                if case .pocket(line.target, line.pocket, _) = $0.event { return true }
+                if case .pocket(line.target, line.pocket, _) = $0 { return true }
                 return false
             }
             if dropped { return (stroke, w) }

@@ -30,7 +30,6 @@ struct Drill: Equatable {
     static let target = 1
 
     let lesson: Lesson
-    let attempt: Int
     var balls: [Game.Spot]
     var zone: Zone?
     /// A stroke that passes, found on the same physics. The zone is drawn around it.
@@ -75,36 +74,36 @@ struct Drill: Equatable {
 
         switch lesson {
         case .aim:
-            return Drill(lesson: lesson, attempt: attempt,
+            return Drill(lesson: lesson,
                          balls: pot(Vec(0.78 - 0.07 * k, flip * (0.22 - 0.03 * k)), distance: 0.35 + 0.05 * k, cut: 3 * k * flip))
         case .thin:
-            return Drill(lesson: lesson, attempt: attempt,
+            return Drill(lesson: lesson,
                          balls: pot(Vec(0.82 - 0.05 * k, flip * (0.25 - 0.02 * k)), distance: 0.42, cut: flip * -(42 + 4 * k)))
         case .follow:
-            let d = Drill(lesson: lesson, attempt: attempt,
+            let d = Drill(lesson: lesson,
                           balls: pot(Vec(0.50 - 0.05 * k, flip * 0.10), distance: 0.32 + 0.03 * k, cut: flip * 4))
             return withZone(d, speed: 1.7, up: 0.42, across: 0, radius: 0.15)
         case .draw:
-            let d = Drill(lesson: lesson, attempt: attempt,
+            let d = Drill(lesson: lesson,
                           balls: pot(Vec(0.60 - 0.05 * k, flip * 0.12), distance: 0.34 + 0.02 * k, cut: flip * 3))
             return withZone(d, speed: 2.5, up: -0.45, across: 0, radius: 0.16)
         case .side:
-            let d = Drill(lesson: lesson, attempt: attempt,
+            let d = Drill(lesson: lesson,
                           balls: pot(Vec(0.92 - 0.03 * k, flip * (0.32 - 0.02 * k)), distance: 0.40, cut: flip * -(30 + 2 * k)))
             return withZone(d, speed: 2.9, up: 0.05, across: flip * 0.45, radius: 0.17)
         case .bank:
             let x = 0.16 + 0.05 * k
-            return Drill(lesson: lesson, attempt: attempt, balls: [
+            return Drill(lesson: lesson, balls: [
                 Game.Spot(id: 0, pos: Vec(x + 0.26, flip * -0.22)),
                 Game.Spot(id: Drill.target, pos: Vec(x, flip * 0.18)),
             ])
         case .position:
-            var d = Drill(lesson: lesson, attempt: attempt,
+            var d = Drill(lesson: lesson,
                           balls: pot(Vec(0.72 - 0.06 * k, flip * 0.16), distance: 0.40, cut: flip * -(22 + 3 * k)))
             d.balls.append(Game.Spot(id: 2, pos: Vec(-0.55, flip * -0.30)))
             return withZone(d, speed: 2.1, up: 0.2, across: 0, radius: 0.20)
         case .safety:
-            return Drill(lesson: lesson, attempt: attempt, balls: [
+            return Drill(lesson: lesson, balls: [
                 Game.Spot(id: 0, pos: Vec(-0.35 - 0.05 * k, flip * 0.12)),
                 Game.Spot(id: Drill.target, pos: Vec(0.15 + 0.03 * k, flip * 0.06)),
                 Game.Spot(id: 8, pos: Vec(0.36 + 0.03 * k, flip * -0.16)),

@@ -14,7 +14,8 @@ struct ShotOutcome: Equatable {
     var off: [Int] = []
     /// Cushions the cue ball met before its second different ball.
     var cushionsBeforeSecond = 0
-    var cueCushions = 0
+    /// How far up the table the cue ball went before it touched another one.
+    var reach = -Double.infinity
     var railAfterContact = false
     /// Object balls that reached a cushion.
     var railed: Set<Int> = []
@@ -26,11 +27,12 @@ struct ShotOutcome: Equatable {
     var combined: Set<Int> = []
     var cuePotted = false
 
-    init(cue: Int, events: [TimedEvent], final: World? = nil) {
-        for item in events {
-            switch item.event {
-            case .balls(let a, let b, _, _):
+    init(cue: Int, events: [TableEvent], final: World? = nil) {
+        for event in events {
+            switch event {
+            case .balls(let a, let b, _, let at):
                 if a == cue || b == cue {
+                    if firstContact == nil { reach = max(reach, at.x) }
                     let other = a == cue ? b : a
                     if firstContact == nil { firstContact = other }
                     if !touched.contains(other) { touched.append(other) }
@@ -41,7 +43,7 @@ struct ShotOutcome: Equatable {
             case .cushion(let id, _, let at, let jaw):
                 if firstContact != nil { railAfterContact = true }
                 if id == cue {
-                    if !jaw { cueCushions += 1 }
+                    if firstContact == nil { reach = max(reach, at.x) }
                     if touched.count < 2 && !jaw { cushionsBeforeSecond += 1 }
                 } else {
                     railed.insert(id)
@@ -89,7 +91,7 @@ struct AimPreview: Equatable {
         while w.isMoving && w.time < 6 {
             w.step()
             while seen < w.events.count {
-                let e = w.events[seen].event
+                let e = w.events[seen]
                 seen += 1
                 switch e {
                 case .cushion(let id, _, let at, _) where id == cue && preview.target == nil:
@@ -110,7 +112,7 @@ struct AimPreview: Equatable {
                 let direction = w.balls[t].vel
                 if preview.targetPath.count == 1 && direction.length > 0.01 {
                     let d = direction.unit
-                    preview.pocket = pocketAhead(world, from: start, direction: d, ignoring: [cue, target])
+                    preview.pocket = pocketAhead(world, from: start, direction: d)
                     preview.targetPath.append(start + d * min(reach, room(world, from: start, direction: d, pocket: preview.pocket)))
                 }
                 preview.cueAfter.append(w.balls[c].pos)
@@ -133,7 +135,7 @@ struct AimPreview: Equatable {
         return max(0, min(across, along))
     }
 
-    static func pocketAhead(_ world: World, from p: Vec, direction d: Vec, ignoring: Set<Int>) -> Int? {
+    static func pocketAhead(_ world: World, from p: Vec, direction d: Vec) -> Int? {
         var best: (Int, Double)?
         for hole in world.geometry.pockets {
             let to = hole.mouth - p

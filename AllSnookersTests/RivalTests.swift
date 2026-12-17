@@ -54,6 +54,22 @@ final class RivalTests: XCTestCase {
         }
     }
 
+    func testTheRivalCrossesTheLineAfterAFoulOnTheBreak() {
+        for k in 0..<12 {
+            var g = Game(config(.eightBall) { $0.eightRules = .portuguese; $0.seed = UInt64(k + 1) }, firstPlayer: 0)
+            // A real break, and then the white in a pocket.
+            var w = g.world()
+            w.strike(0, Stroke(angle: (g.spec.footSpot - g.position(of: 0)!).angle, speed: 9))
+            w.settle()
+            if let i = w.index(of: 0) { w.balls[i].state = .potted }
+            _ = g.play(Shot(stroke: Stroke(angle: 0, speed: 9)), outcome: outcome([hit(0, 1), drop(0)]), world: w)
+            XCTAssertTrue(g.mustCrossLine)
+            let plan = Rival(id: .mestre, level: .champion).plan(g, seed: UInt64(k))
+            if let p = plan.placement { g.place(p) }
+            XCTAssertNotEqual(g.simulate(plan.shot).0.foul, .behindLine, "\(k)")
+        }
+    }
+
     func testEightBallEndsUnderEveryRule() {
         for rules in EightRules.allCases {
             for k in 1...3 {

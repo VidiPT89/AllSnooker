@@ -3,16 +3,16 @@ import Foundation
 /// Every text of the app, by key. `Catalogue` holds both languages.
 enum L: String, CaseIterable {
     // General
-    case play, resume, done, close, cancel, back, next, skip, again, share, continueMatch, newMatch, start, retry, on, off, you, player1, player2, rivalWord, or
+    case play, resume, done, close, cancel, next, skip, again, share, start, retry, on, off, you, player1, player2
     // Home
-    case tagline, academy, challenges, daily, tournament, collection, records, settings, practice, twoPlayers, savedMatch, modesHint
+    case tagline, academy, challenges, daily, tournament, collection, records, settings, practice, twoPlayers, savedMatch, startOver, startOverNote, modesHint
     // Modes
     case eightBall, nineBall, tenBall, blackball, snooker, carom
     case eightBallSub, nineBallSub, tenBallSub, blackballSub, snookerSub, caromSub
     // Setup
     case prepare, rulesWord, cafeRules, portugueseRules, internationalRules, cafeRulesNote, portugueseRulesNote, internationalRulesNote, callShots, callShotsNote, pushOutRule, pushOutNote
-    case format, bestOf, singleFrame, reds, redsCount, variant, caromFree, caromThree, caromFreeNote, caromThreeNote, target, pointsCount
-    case opponent, versusRival, versusFriend, level, beginner, cafeLevel, champion, beginnerNote, cafeLevelNote, championNote, clothWord, tableWord, breakOff
+    case format, bestOf, singleFrame, reds, variant, caromFree, caromThree, caromFreeNote, caromThreeNote, target
+    case opponent, versusRival, versusFriend, beginner, cafeLevel, champion, beginnerNote, cafeLevelNote, championNote, clothWord, tableWord, breakOff
     case tableCafe, tablePortuguese, tableInternational, tableBlackball, tableSnooker, tableCarom
     // Rivals
     case faisca, muralha, tabelas, mestre, faiscaNote, muralhaNote, tabelasNote, mestreNote
@@ -23,12 +23,12 @@ enum L: String, CaseIterable {
     case ruleSnooker1, ruleSnooker2, ruleSnooker3, ruleSnooker4
     case ruleCarom1, ruleCarom2, ruleCarom3, gotIt
     // Match
-    case yourTurn, turnOf, thinking, placeCue, placeHint, aimHint, pullHint, dragToAim, spin, power, fineAim, pause, breakRun, left, frame, frames, pointsWord
-    case ballOnRed, ballOnColour, ballOnValue, freeBallOn, solids, stripes, redsGroup, yellows, openTable, blackNext, lowestBall, shotsLeft, pushOutButton, pushOutOn
-    case foulsCount, callBall, callPocket, called, spinCentre, miscueRisk, undo, reset, addBall, practiceHint, confirm, tableState, replay, cueBallWord, ballWord, blackWord
+    case turnOf, thinking, placeCue, placeHint, pullHint, spin, power, fineAim, aimAtBall, pause, breakRun, left, frame, frames, pointsWord
+    case ballOnRed, ballOnColour, freeBallOn, solids, stripes, redsGroup, yellows, openTable, blackNext, lowestBall, shotsLeft, pushOutButton, pushOutOn
+    case foulsCount, callBall, callPocket, called, spinCentre, miscueRisk, undo, reset, practiceHint, confirm, tableState, replay, cueBallWord, ballWord, blackWord
     case yellow, green, brown, blue, pink, black, red, white
     // Notices
-    case foulCuePotted, foulOffTable, foulNoContact, foulWrongBall, foulNoCushion, foulWeakBreak, foulWrongPot, foulPoints, foulWord
+    case foulCuePotted, foulOffTable, foulNoContact, foulWrongBall, foulNoCushion, foulWeakBreak, foulBehindLine, foulWrongPot, foulPoints
     case groupsTo, twoShots, freeShot, freeBall, missCalled, ballInHand, respottedBlack, threeFouls, warnTwoFouls, blackTooSoon, blackWrongPocket
     case decisionWeakBreak, decisionBlackOnBreak, decisionNotCalled, chooseBreakAgain, chooseRack, rivalRacks, weakBreakNotice, respottedTen
     case pushOutNotice, notAsCalled, onBlackNotice, greatShot
@@ -37,7 +37,7 @@ enum L: String, CaseIterable {
     // Pause
     case paused, saveAndLeave, restart, concede, concedeAsk, restartAsk, leave
     // Result
-    case victory, defeat, frameWon, winsMatch, winsFrame, accuracy, bestRun, fouls, pots, shotsWord, nextFrame, home, newItem, bracket, rematch
+    case victory, defeat, frameWon, winsMatch, winsFrame, accuracy, innings, bestRun, fouls, pots, shotsWord, nextFrame, home, newItem, bracket, rematch
     // Academy
     case academySub, lessonAim, lessonThin, lessonFollow, lessonDraw, lessonSide, lessonBank, lessonPosition, lessonSafety
     case lessonAimText, lessonThinText, lessonFollowText, lessonDrawText, lessonSideText, lessonBankText, lessonPositionText, lessonSafetyText
@@ -46,7 +46,7 @@ enum L: String, CaseIterable {
     // Challenges and daily
     case challengesSub, challenge, oneBall, oneShot, shotsCount, oneDay, cleared, notCleared, locked, dailySub, streakDays, ballsLeft, ballsCount, dailyDone, shareText, dailyNotYet, best
     // Tournament
-    case tournamentSub, chooseGame, round1, round2, round3, round4, cup, cupWon, cupLost, startTournament, playRound, abandon, newTournament
+    case tournamentSub, chooseGame, round1, round2, round3, round4, cupWon, cupLost, startTournament, playRound, abandon, newTournament
     // Collection
     case cues, cloths, ballSets, collectionNote, inUse, use
     case cueHouse, cueAsh, cueEmber, cueMidnight, cueOlive, cueIvory, cueCarbon, cueChampion
@@ -60,7 +60,7 @@ enum L: String, CaseIterable {
     case aiming, aimLine, long, short, sensitivity, barSide, leftSide, rightSide, tableAndGame, clothSpeed, slow, normal, fast, replays, colourBlind, colourBlindNote
     case houseRules, houseNote, penalty, penaltyTwo, penaltyHand, blackPocket, blackCalled, blackOpposite, blackAny
     case data, erase, eraseNote, eraseAsk
-    case about, version, website, privacy, intro
+    case about, version, privacy, intro
 }
 
 struct Copy: Equatable {
@@ -94,7 +94,7 @@ extension Copy {
         }
     }
 
-    func name(_ mode: GameMode, _ variant: CaromVariant) -> String {
+    func name(_ variant: CaromVariant) -> String {
         self[variant == .free ? .caromFree : .caromThree]
     }
 
@@ -218,6 +218,7 @@ extension Copy {
         case .noCushion: return self[.foulNoCushion]
         case .weakBreak: return self[.foulWeakBreak]
         case .wrongPot: return self[.foulWrongPot]
+        case .behindLine: return self[.foulBehindLine]
         }
     }
 

@@ -40,6 +40,8 @@ final class TableScene: SKScene {
     private var lastTime: TimeInterval = 0
     private var revision = -1
     private var built = false
+    /// What the aim lines show now, so that they are only drawn again when it changes.
+    private var drawn: (guide: AimPreview, unit: CGFloat, portrait: Bool)?
 
     // Touches
     private var aiming: UITouch?
@@ -286,34 +288,8 @@ final class TableScene: SKScene {
     private func drawGuide() {
         let c = controller
         let g = c.guide
-        let showing = c.phase == .aiming && c.canAct && !g.cuePath.isEmpty
         let d = CGFloat(c.world.radius) * unit
-
-        func line(_ node: SKShapeNode, _ points: [Vec], color: UIColor, width: CGFloat, dash: [CGFloat]? = nil) {
-            guard showing, points.count > 1 else { node.isHidden = true; return }
-            let path = CGMutablePath()
-            path.move(to: pt(points[0]))
-            for p in points.dropFirst() { path.addLine(to: pt(p)) }
-            node.path = dash.map { path.copy(dashingWithPhase: 0, lengths: $0) } ?? path
-            node.strokeColor = color
-            node.lineWidth = width
-            node.lineCap = .round
-            node.isHidden = false
-        }
-        line(cuePath, g.cuePath, color: UIColor(white: 1, alpha: 0.85), width: 1.4)
-        line(targetPath, g.targetPath, color: UIColor(hex: 0xFCBB00, alpha: 0.95), width: 2)
-        line(afterPath, thin(g.cueAfter), color: UIColor(white: 1, alpha: 0.55), width: 1.2, dash: [4, 5])
-
-        if showing, let at = g.ghost {
-            ghost.path = CGPath(ellipseIn: CGRect(x: -d, y: -d, width: 2 * d, height: 2 * d), transform: nil)
-            ghost.position = pt(at)
-            ghost.strokeColor = UIColor(white: 1, alpha: 0.9)
-            ghost.fillColor = UIColor(white: 1, alpha: 0.14)
-            ghost.lineWidth = 1.3
-            ghost.isHidden = false
-        } else {
-            ghost.isHidden = true
-        }
+        drawLines(c.phase == .aiming && c.canAct && !g.cuePath.isEmpty ? g : nil, d)
 
         let calling = (c.canAct || c.isRivalTurn) && c.phase != .rolling && c.phase != .replay
         let required = c.canAct ? c.game.flatMap { $0.isOnBlack($0.turn) ? $0.requiredBlackPocket($0.turn) : nil } : nil
@@ -346,6 +322,42 @@ final class TableScene: SKScene {
             zoneNode.isHidden = false
         } else {
             zoneNode.isHidden = true
+        }
+    }
+
+    private func drawLines(_ guide: AimPreview?, _ d: CGFloat) {
+        guard let g = guide else {
+            if drawn != nil { for node in [cuePath, targetPath, afterPath, ghost] { node.isHidden = true } }
+            drawn = nil
+            return
+        }
+        if let drawn, drawn.guide == g, drawn.unit == unit, drawn.portrait == portrait { return }
+        drawn = (g, unit, portrait)
+
+        func line(_ node: SKShapeNode, _ points: [Vec], color: UIColor, width: CGFloat, dash: [CGFloat]? = nil) {
+            guard points.count > 1 else { node.isHidden = true; return }
+            let path = CGMutablePath()
+            path.move(to: pt(points[0]))
+            for p in points.dropFirst() { path.addLine(to: pt(p)) }
+            node.path = dash.map { path.copy(dashingWithPhase: 0, lengths: $0) } ?? path
+            node.strokeColor = color
+            node.lineWidth = width
+            node.lineCap = .round
+            node.isHidden = false
+        }
+        line(cuePath, g.cuePath, color: UIColor(white: 1, alpha: 0.85), width: 1.4)
+        line(targetPath, g.targetPath, color: UIColor(hex: 0xFCBB00, alpha: 0.95), width: 2)
+        line(afterPath, thin(g.cueAfter), color: UIColor(white: 1, alpha: 0.55), width: 1.2, dash: [4, 5])
+
+        if let at = g.ghost {
+            ghost.path = CGPath(ellipseIn: CGRect(x: -d, y: -d, width: 2 * d, height: 2 * d), transform: nil)
+            ghost.position = pt(at)
+            ghost.strokeColor = UIColor(white: 1, alpha: 0.9)
+            ghost.fillColor = UIColor(white: 1, alpha: 0.14)
+            ghost.lineWidth = 1.3
+            ghost.isHidden = false
+        } else {
+            ghost.isHidden = true
         }
     }
 

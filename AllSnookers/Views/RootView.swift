@@ -40,6 +40,10 @@ struct RootView: View {
             SettingsView()
                 .preferredColorScheme(app.settings.appearance.colorScheme)
         }
+        .alert(app.t[.savedMatch], isPresented: Binding(get: { app.waiting != nil }, set: { if !$0 { app.waiting = nil } }), presenting: app.waiting) { config in
+            Button(app.t[.startOver], role: .destructive) { app.start(config) }
+            Button(app.t[.cancel], role: .cancel) {}
+        } message: { _ in Text(app.t[.startOverNote]) }
         .animation(.easeInOut(duration: 0.45), value: app.introDone)
         .animation(.easeInOut(duration: 0.3), value: app.settings.appearance)
     }

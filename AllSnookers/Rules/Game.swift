@@ -12,7 +12,7 @@ enum BallGroup: String, Codable {
 }
 
 enum FoulKind: String, Codable, CaseIterable {
-    case cuePotted, offTable, noContact, wrongBall, noCushion, weakBreak, wrongPot
+    case cuePotted, offTable, noContact, wrongBall, noCushion, weakBreak, wrongPot, behindLine
 }
 
 /// Where the cue ball may be placed before the shot.
@@ -72,8 +72,6 @@ enum Notice: Codable, Equatable {
     case weakBreak
     case respottedTen
     case onBlack
-    case tableOpen
-    case run(Int)
 }
 
 struct ShotReport: Equatable {
@@ -125,7 +123,9 @@ struct Game: Codable, Equatable {
     var lastPocket: [Int?] = [nil, nil]
 
     /// Times this frame was racked again, so that the new rack is not the same.
-    var reracks: Int?
+    var reracks = 0
+    /// Ball in hand after a foul on the break: the white has to cross the line before it touches a ball.
+    var mustCrossLine = false
 
     // 9-Ball and 10-Ball
     var foulsInRow = [0, 0]
@@ -168,7 +168,7 @@ struct Game: Codable, Equatable {
     // MARK: Frames
 
     mutating func rack() {
-        balls = Racks.make(config, frame: frameNumber + 1000 * (reracks ?? 0))
+        balls = Racks.make(config, frame: frameNumber + 1000 * reracks)
         turn = breaker
         isBreak = true
         inHand = config.mode == .carom ? .no : .baulk
@@ -180,6 +180,7 @@ struct Game: Codable, Equatable {
         visits = 1
         freeShot = false
         lastPocket = [nil, nil]
+        mustCrossLine = false
         foulsInRow = [0, 0]
         pushAvailable = false
         on = .red
@@ -196,13 +197,13 @@ struct Game: Codable, Equatable {
         guard frameWinner != nil, matchWinner == nil else { return }
         frameNumber += 1
         breaker = 1 - breaker
-        reracks = nil
+        reracks = 0
         rack()
     }
 
     /// The same frame from the start, broken by `player`. Whose turn it is to open the next one does not change.
     private mutating func rackAgain(for player: Int) {
-        reracks = (reracks ?? 0) + 1
+        reracks += 1
         rack()
         turn = player
     }
@@ -242,14 +243,16 @@ struct Game: Codable, Equatable {
         stats[player].shots += 1
         var report: ShotReport
         switch config.mode {
-        case .eightBall, .blackball: report = playGroups(shot, outcome)
+        case .eightBall, .blackball: report = playGroups(shot, outcome, before: before)
         case .nineBall, .tenBall: report = playRotation(shot, outcome)
         case .snooker: report = playSnooker(shot, outcome, before: before)
-        case .carom: report = playCarom(shot, outcome, before: before)
+        case .carom: report = playCarom(outcome)
         }
         report.potted = outcome.potted
         let pots = outcome.potted.filter { $0.ball != cueOf(player) }.count
-        if report.foul == nil && pots > 0 {
+        // A ball that dropped without counting is not a pot.
+        let counts = report.keepsTurn || report.points > 0 || report.frameWinner == player
+        if report.foul == nil && pots > 0 && counts {
             stats[player].pots += pots
             stats[player].potShots += 1
         } else if report.foul == nil && config.mode == .carom && report.points > 0 {
@@ -343,6 +346,10 @@ struct Game: Codable, Equatable {
         switch config.mode {
         case .eightBall, .blackball:
             if isBreak { return ids }
+            if mustCrossLine, let cue = position(of: 0), cue.x <= spec.baulkX + 1e-9 {
+                let past = ids.filter { id in id != 8 && position(of: id)!.x > spec.baulkX }
+                if !past.isEmpty { return past }
+            }
             guard let group = groups[turn] else { return ids.filter { $0 != 8 || freeShot } }
             let mine = ids.filter { group.contains($0) }
             if freeShot { return ids.filter { $0 != 8 || mine.isEmpty } }

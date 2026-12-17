@@ -10,16 +10,18 @@ enum Catalogue {
 
     private static let general: [L: (String, String)] = [
         .play: ("Jogar", "Play"), .resume: ("Retomar", "Resume"), .done: ("Concluído", "Done"), .close: ("Fechar", "Close"),
-        .cancel: ("Cancelar", "Cancel"), .back: ("Voltar", "Back"), .next: ("Seguinte", "Next"), .skip: ("Saltar", "Skip"),
-        .again: ("Jogar outra vez", "Play again"), .share: ("Partilhar", "Share"), .continueMatch: ("Continuar partida", "Continue match"),
-        .newMatch: ("Nova partida", "New match"), .start: ("Começar", "Start"), .retry: ("Tentar outra vez", "Try again"),
+        .cancel: ("Cancelar", "Cancel"), .next: ("Seguinte", "Next"), .skip: ("Saltar", "Skip"),
+        .again: ("Jogar outra vez", "Play again"), .share: ("Partilhar", "Share"),
+        .start: ("Começar", "Start"), .retry: ("Tentar outra vez", "Try again"),
         .on: ("Ligado", "On"), .off: ("Desligada", "Off"), .you: ("Tu", "You"), .player1: ("Jogador 1", "Player 1"), .player2: ("Jogador 2", "Player 2"),
-        .rivalWord: ("Adversário", "Rival"), .or: ("ou", "or"),
+
         .tagline: ("O pano, o giz e a tua vez.", "The cloth, the chalk and your turn."),
         .academy: ("Academia", "Academy"), .challenges: ("Desafios", "Challenges"), .daily: ("Mesa do Dia", "Table of the Day"),
         .tournament: ("Torneio", "Tournament"), .collection: ("Coleção", "Collection"), .records: ("Registos", "Records"),
         .settings: ("Definições", "Settings"), .practice: ("Treino livre", "Free practice"), .twoPlayers: ("Dois jogadores", "Two players"),
-        .savedMatch: ("Tens uma partida a meio", "You have a match in progress"), .modesHint: ("Desliza para escolher o jogo", "Swipe to choose the game"),
+        .savedMatch: ("Tens uma partida a meio", "You have a match in progress"),
+        .startOver: ("Começar outra", "Start another"), .startOverNote: ("Se começares outra, a que está guardada perde-se.", "If you start another, the saved one is lost."),
+        .modesHint: ("Desliza para escolher o jogo", "Swipe to choose the game"),
     ]
 
     private static let modes: [L: (String, String)] = [
@@ -87,13 +89,13 @@ enum Catalogue {
         .callShotsNote: ("A app sugere pela mira; toca noutra bola ou bolsa para mudar.", "The app suggests from your aim; tap another ball or pocket to change."),
         .pushOutRule: ("Push out", "Push out"), .pushOutNote: ("Disponível na tacada depois da abertura.", "Available on the shot after the break."),
         .format: ("Formato", "Length"), .bestOf: ("Melhor de %d", "Best of %d"), .singleFrame: ("Uma partida", "One frame"),
-        .reds: ("Vermelhas", "Reds"), .redsCount: ("%d vermelhas", "%d reds"), .variant: ("Variante", "Variant"),
+        .reds: ("Vermelhas", "Reds"), .variant: ("Variante", "Variant"),
         .caromFree: ("Livre", "Free game"), .caromThree: ("Três tabelas", "Three-cushion"),
         .caromFreeNote: ("Tocar nas outras duas bolas, por qualquer caminho.", "Touch both of the others, any way you like."),
         .caromThreeNote: ("Três tabelas antes da segunda bola. Só para quem tem paciência.", "Three cushions before the second ball. Patience required."),
-        .target: ("Pontos para ganhar", "Points to win"), .pointsCount: ("%d pontos", "%d points"),
+        .target: ("Pontos para ganhar", "Points to win"),
         .opponent: ("Adversário", "Opponent"), .versusRival: ("Contra a app", "Versus the app"), .versusFriend: ("Dois jogadores", "Two players"),
-        .level: ("Nível", "Level"), .beginner: ("Principiante", "Beginner"), .cafeLevel: ("Jogador de café", "Café Player"), .champion: ("Campeão", "Champion"),
+        .beginner: ("Principiante", "Beginner"), .cafeLevel: ("Jogador de café", "Café Player"), .champion: ("Campeão", "Champion"),
         .beginnerNote: ("Vai às bolas fáceis e falha muitas.", "Takes the easy balls and misses plenty."),
         .cafeLevelNote: ("Usa tabelas simples e já pensa na bola seguinte.", "Uses simple banks and thinks one ball ahead."),
         .championNote: ("Joga com efeito, posiciona a branca e esconde-a quando convém.", "Uses spin, places the white and hides it when it suits."),
@@ -109,13 +111,13 @@ enum Catalogue {
     ]
 
     private static let match: [L: (String, String)] = [
-        .yourTurn: ("A tua vez", "Your turn"), .turnOf: ("Vez de %@", "%@ to play"), .thinking: ("%@ está a pensar", "%@ is thinking"),
+        .turnOf: ("Vez de %@", "%@ to play"), .thinking: ("%@ está a pensar", "%@ is thinking"),
         .placeCue: ("Bola na mão", "Ball in hand"), .placeHint: ("Arrasta a branca para onde quiseres", "Drag the white where you want it"),
-        .aimHint: ("Arrasta para apontar", "Drag to aim"), .pullHint: ("Puxa a barra e larga", "Pull the bar and release"),
-        .dragToAim: ("Arrasta na mesa para rodar o taco", "Drag on the table to turn the cue"),
-        .spin: ("Efeito", "Spin"), .power: ("Força", "Power"), .fineAim: ("Mira fina", "Fine aim"), .pause: ("Pausa", "Pause"),
+        .pullHint: ("Puxa a barra e larga", "Pull the bar and release"),
+
+        .spin: ("Efeito", "Spin"), .power: ("Força", "Power"), .fineAim: ("Mira fina", "Fine aim"), .aimAtBall: ("Apontar: %@", "Aim: %@"), .pause: ("Pausa", "Pause"),
         .breakRun: ("Tacada %d", "Break %d"), .left: ("%d na mesa", "%d on the table"), .frame: ("Partida %d", "Frame %d"), .frames: ("Partidas", "Frames"),
-        .pointsWord: ("Pontos", "Points"), .ballOnRed: ("Vermelha", "Red"), .ballOnColour: ("Uma cor", "A colour"), .ballOnValue: ("%@", "%@"),
+        .pointsWord: ("Pontos", "Points"), .ballOnRed: ("Vermelha", "Red"), .ballOnColour: ("Uma cor", "A colour"),
         .freeBallOn: ("Bola livre", "Free ball"), .solids: ("Lisas", "Solids"), .stripes: ("Riscadas", "Stripes"),
         .redsGroup: ("Vermelhas", "Reds"), .yellows: ("Amarelas", "Yellows"), .openTable: ("Mesa aberta", "Open table"),
         .blackNext: ("À preta", "On the black"), .lowestBall: ("Toca na %d", "Hit the %d"), .shotsLeft: ("%d tacadas", "%d shots"),
@@ -123,17 +125,18 @@ enum Catalogue {
         .foulsCount: ("Faltas seguidas: %d", "Fouls in a row: %d"),
         .callBall: ("Toca na bola que vais meter", "Tap the ball you are going for"), .callPocket: ("Toca na bolsa", "Tap the pocket"),
         .called: ("Anunciada", "Called"), .spinCentre: ("Centro", "Centre"), .miscueRisk: ("Risco de o taco escorregar", "The tip may slip"),
-        .undo: ("Repetir a última", "Replay last shot"), .reset: ("Repor a mesa", "Reset the table"), .addBall: ("Juntar bola", "Add a ball"),
+        .undo: ("Repetir a última", "Replay last shot"), .reset: ("Repor a mesa", "Reset the table"),
         .practiceHint: ("Arrasta qualquer bola para a mudar de sítio", "Drag any ball to move it"), .confirm: ("Pronto", "Ready"),
         .tableState: ("%d bolas na mesa", "%d balls on the table"), .replay: ("Repetição", "Replay"),
         .cueBallWord: ("Branca", "White"), .ballWord: ("Bola %d", "Ball %d"), .blackWord: ("Preta", "Black"),
         .yellow: ("Amarela", "Yellow"), .green: ("Verde", "Green"), .brown: ("Castanha", "Brown"), .blue: ("Azul", "Blue"),
         .pink: ("Rosa", "Pink"), .black: ("Preta", "Black"), .red: ("Vermelha", "Red"), .white: ("Branca", "White"),
 
-        .foulWord: ("Falta", "Foul"), .foulPoints: ("%@ · %d pontos", "%@ · %d points"),
+        .foulPoints: ("%@ · %d pontos", "%@ · %d points"),
         .foulCuePotted: ("Falta: a branca caiu", "Foul: the white went in"), .foulOffTable: ("Falta: bola fora da mesa", "Foul: ball off the table"),
         .foulNoContact: ("Falta: não tocou em nenhuma bola", "Foul: no ball was hit"), .foulWrongBall: ("Falta: bola errada primeiro", "Foul: wrong ball first"),
         .foulNoCushion: ("Falta: nenhuma bola chegou à tabela", "Foul: no ball reached a cushion"),
+        .foulBehindLine: ("Falta: a branca não passou a linha", "Foul: the white did not cross the line"),
         .foulWeakBreak: ("Falta: abertura fraca", "Foul: weak break"), .foulWrongPot: ("Falta: bola errada embolsada", "Foul: wrong ball potted"),
         .groupsTo: ("%@: %@", "%@: %@"), .twoShots: ("Duas tacadas", "Two shots"), .freeShot: ("Tacada livre", "Free shot"),
         .freeBall: ("Bola livre", "Free ball"), .missCalled: ("Falta e repete", "Foul and a miss"), .ballInHand: ("Bola na mão", "Ball in hand"),
@@ -165,7 +168,7 @@ enum Catalogue {
 
         .victory: ("Vitória!", "You win!"), .defeat: ("Fica para a próxima", "Better luck next time"), .frameWon: ("Partida ganha", "Frame won"),
         .winsMatch: ("%@ ganha o encontro", "%@ wins the match"), .winsFrame: ("%@ ganha a partida", "%@ wins the frame"),
-        .accuracy: ("Embolsadas", "Pot rate"), .bestRun: ("Melhor tacada", "Best run"), .fouls: ("Faltas", "Fouls"), .pots: ("Bolas", "Balls"),
+        .innings: ("Entradas", "Innings"), .accuracy: ("Embolsadas", "Pot rate"), .bestRun: ("Melhor tacada", "Best run"), .fouls: ("Faltas", "Fouls"), .pots: ("Bolas", "Balls"),
         .shotsWord: ("Tacadas", "Shots"), .nextFrame: ("Partida seguinte", "Next frame"), .home: ("Início", "Home"),
         .newItem: ("Abriste: %@", "Unlocked: %@"), .bracket: ("Voltar ao torneio", "Back to the bracket"), .rematch: ("Desforra", "Rematch"),
     ]
@@ -213,7 +216,7 @@ enum Catalogue {
 
         .tournamentSub: ("Quatro rondas, quatro adversários, uma taça.", "Four rounds, four rivals, one cup."), .chooseGame: ("Escolhe o jogo", "Choose the game"),
         .round1: ("Primeira ronda", "First round"), .round2: ("Quartos de final", "Quarter-final"), .round3: ("Meia-final", "Semi-final"), .round4: ("Final", "Final"),
-        .cup: ("Taça", "Cup"), .cupWon: ("A taça é tua!", "The cup is yours!"), .cupLost: ("Eliminado. A mesa espera por ti.", "Knocked out. The table will wait for you."),
+        .cupWon: ("A taça é tua!", "The cup is yours!"), .cupLost: ("Eliminado. A mesa espera por ti.", "Knocked out. The table will wait for you."),
         .startTournament: ("Começar torneio", "Start the tournament"), .playRound: ("Jogar a ronda", "Play the round"), .abandon: ("Abandonar", "Abandon"),
         .newTournament: ("Novo torneio", "New tournament"),
 
@@ -251,7 +254,7 @@ enum Catalogue {
         .data: ("Dados", "Data"), .erase: ("Apagar progresso", "Erase progress"),
         .eraseNote: ("Registos, coleção, estrelas, torneio e partida a meio. As definições ficam.", "Records, collection, stars, tournament and the match in progress. Settings stay."),
         .eraseAsk: ("Apagar todo o progresso? Não dá para voltar atrás.", "Erase all progress? This cannot be undone."),
-        .about: ("Sobre", "About"), .version: ("Versão", "Version"), .website: ("Site", "Website"), .privacy: ("Política de privacidade", "Privacy policy"),
+        .about: ("Sobre", "About"), .version: ("Versão", "Version"), .privacy: ("Política de privacidade", "Privacy policy"),
         .intro: ("Ver a apresentação", "Watch the presentation"),
     ]
 }

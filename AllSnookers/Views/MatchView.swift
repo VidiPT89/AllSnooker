@@ -42,11 +42,18 @@ struct MatchView: View {
                     .accessibilityElement()
                     .accessibilityLabel(app.t[.tableWord])
                     .accessibilityValue(tableState)
+                    .accessibilityActions {
+                        if controller.canAct {
+                            ForEach(controller.aimChoices, id: \.self) { id in
+                                Button(app.t(.aimAtBall, app.t.ball(id, controller.mode))) { controller.aim(atBall: id) }
+                            }
+                        }
+                    }
                     .accessibilityIdentifier("table")
 
                 if portrait {
                     VStack(spacing: 0) {
-                        ScoreHeader(controller: controller, compact: !big, pause: openPause)
+                        ScoreHeader(controller: controller, pause: openPause)
                             .frame(height: top)
                         Spacer(minLength: 0)
                         HStack(spacing: 12) {
@@ -67,7 +74,7 @@ struct MatchView: View {
                     }
                 } else {
                     VStack(spacing: 0) {
-                        ScoreHeader(controller: controller, compact: !big, pause: openPause).frame(height: top)
+                        ScoreHeader(controller: controller, pause: openPause).frame(height: top)
                         Spacer(minLength: 0)
                     }
                     HStack(spacing: 0) {
