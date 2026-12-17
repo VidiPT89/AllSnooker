@@ -31,6 +31,11 @@ struct SettingsData: Codable, Equatable {
     var replays = true
     var colourBlind = false
     var house = HouseRules()
+    /// Names for two players on the same device. Empty means "Player 1" and "Player 2".
+    var playerOne = ""
+    var playerTwo = ""
+
+    static let nameLength = 14
 
     init() {}
 
@@ -52,5 +57,7 @@ struct SettingsData: Codable, Equatable {
         replays = read(.replays, true)
         colourBlind = read(.colourBlind, false)
         house = read(.house, HouseRules())
+        playerOne = read(.playerOne, "")
+        playerTwo = read(.playerTwo, "")
     }
 }

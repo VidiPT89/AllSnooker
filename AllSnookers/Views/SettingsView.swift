@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @State private var askErase = false
 
     var body: some View {
         @Bindable var app = app
@@ -43,6 +44,13 @@ struct SettingsView: View {
                     label(.blackPocket)
                     OrangeSegmented(options: [(HouseRules.BlackPocket.called, t[.blackCalled]), (.opposite, t[.blackOpposite]), (.any, t[.blackAny])], selection: $app.settings.house.black, identifier: "black")
                 }
+                section(.data) {
+                    note(.eraseNote)
+                    Button(t[.erase], role: .destructive) { askErase = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .disabled(app.session != nil)
+                        .accessibilityIdentifier("settings.erase")
+                }
                 section(.about) {
                     VStack(spacing: 10) {
                         AppLogo(size: 76)
@@ -59,6 +67,10 @@ struct SettingsView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
+            }
+            .alert(t[.eraseAsk], isPresented: $askErase) {
+                Button(t[.erase], role: .destructive) { app.eraseProgress() }
+                Button(t[.cancel], role: .cancel) {}
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

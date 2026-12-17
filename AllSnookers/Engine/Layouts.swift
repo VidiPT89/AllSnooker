@@ -78,7 +78,7 @@ struct Layout: Equatable {
     }
 }
 
-/// Twelve tables of growing difficulty.
+/// Twenty-four tables, in two rounds of growing difficulty. Every one can be cleared: the tests do it.
 enum Challenges {
     struct Setup {
         let table: TableKind
@@ -100,6 +100,18 @@ enum Challenges {
         Setup(table: .snooker, balls: 4, shots: 4, seed: 20),
         Setup(table: .international, balls: 6, shots: 6, seed: 21),
         Setup(table: .international, balls: 7, shots: 7, seed: 22),
+        Setup(table: .portuguese, balls: 3, shots: 3, seed: 23),
+        Setup(table: .cafe, balls: 5, shots: 5, seed: 123),
+        Setup(table: .blackball, balls: 5, shots: 5, seed: 223),
+        Setup(table: .portuguese, balls: 5, shots: 5, seed: 323),
+        Setup(table: .snooker, balls: 5, shots: 5, seed: 423),
+        Setup(table: .portuguese, balls: 6, shots: 6, seed: 523),
+        Setup(table: .blackball, balls: 6, shots: 6, seed: 623),
+        Setup(table: .cafe, balls: 7, shots: 7, seed: 723),
+        Setup(table: .snooker, balls: 6, shots: 6, seed: 823),
+        Setup(table: .international, balls: 8, shots: 8, seed: 923),
+        Setup(table: .portuguese, balls: 9, shots: 9, seed: 1023),
+        Setup(table: .international, balls: 10, shots: 10, seed: 1123),
     ]
 
     static func layout(_ index: Int) -> Layout {

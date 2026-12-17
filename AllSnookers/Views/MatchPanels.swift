@@ -9,19 +9,35 @@ struct DecisionPanel: View {
         let t = app.t
         VStack(spacing: 12) {
             Text(t[.decisionTitle]).font(Typo.heading).foregroundStyle(Palette.text)
-            Text(t[kind == .push ? .decisionPush : kind == .foul ? .decisionFoul : .decisionMiss])
+            Text(t[question])
                 .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
             Button(t[.choosePlay]) { choose(.play) }.buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("decision.play")
             HStack(spacing: 10) {
-                Button(t[.choosePassBack]) { choose(.passBack) }.buttonStyle(SecondaryButtonStyle())
+                if kind != .blackOnBreak {
+                    Button(t[kind == .weakBreak ? .chooseBreakAgain : .choosePassBack]) { choose(.passBack) }.buttonStyle(SecondaryButtonStyle())
+                }
                 if kind == .miss { Button(t[.chooseReplace]) { choose(.replace) }.buttonStyle(SecondaryButtonStyle()) }
+                if kind == .weakBreak || kind == .blackOnBreak {
+                    Button(t[.chooseRack]) { choose(.replace) }.buttonStyle(SecondaryButtonStyle()).accessibilityIdentifier("decision.rack")
+                }
             }
         }
         .frame(maxWidth: 420)
         .card(padding: 18, radius: 26)
         .padding(.horizontal, 14)
+    }
+
+    private var question: L {
+        switch kind {
+        case .push: return .decisionPush
+        case .foul: return .decisionFoul
+        case .miss: return .decisionMiss
+        case .weakBreak: return .decisionWeakBreak
+        case .blackOnBreak: return .decisionBlackOnBreak
+        case .notCalled: return .decisionNotCalled
+        }
     }
 }
 

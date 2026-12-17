@@ -104,6 +104,37 @@ final class AllSnookersUITests: XCTestCase {
         wait("home.play")
     }
 
+    func testNamesForTwoPlayers() {
+        launch()
+        wait("home.friend").tap()
+        let field = wait("name.one")
+        field.tap()
+        field.typeText("Maria\n")
+        reach("setup.start").tap()
+        wait("rules.done").tap()
+        wait("match.pause")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Maria'")).firstMatch.waitForExistence(timeout: 4))
+    }
+
+    func testEraseProgressAsksFirst() {
+        launch()
+        startMatchForTwo()
+        element("match.pause").tap()
+        wait("pause.leave").tap()
+        wait("home.resume")
+        element("home.settings").tap()
+        reach("settings.erase").tap()
+        app.alerts.buttons["Cancel"].tap()
+        element("settings.done").tap()
+        wait("home.resume")
+        element("home.settings").tap()
+        reach("settings.erase").tap()
+        app.alerts.buttons["Erase progress"].tap()
+        element("settings.done").tap()
+        wait("home.play")
+        XCTAssertTrue(element("home.resume").waitForNonExistence(timeout: 4))
+    }
+
     func testCollectionAndRecordsOnAFreshInstall() {
         launch()
         reach("home.collection").tap()

@@ -93,7 +93,7 @@ private struct PlayerPlate: View {
         let mode = game.config.mode
         let size: CGFloat = flat ? 10 : 12
         HStack(spacing: 2) {
-            if mode == .nineBall {
+            if mode == .nineBall || mode == .tenBall {
                 Text(app.t(.foulsCount, game.foulsInRow[player])).font(.system(size: 10, weight: .semibold, design: .rounded)).foregroundStyle(Palette.secondaryText)
             } else if let group = game.groups[player] {
                 ForEach(group == .low ? Array(1...7) : Array(9...15), id: \.self) { id in
@@ -177,7 +177,7 @@ private struct StatusLine: View {
                 } else {
                     Text(t[.openTable])
                 }
-            case .nineBall:
+            case .nineBall, .tenBall:
                 if let low = g.legalTargets().first {
                     icon(low, g)
                     Text(t(.lowestBall, low))

@@ -1,6 +1,6 @@
 import Foundation
 
-/// 8-Ball, by café or international rules, and Blackball.
+/// 8-Ball, by café, Portuguese competition or international rules, and Blackball.
 extension Game {
     mutating func playGroups(_ shot: Shot, _ o: ShotOutcome) -> ShotReport {
         var report = ShotReport()
@@ -8,7 +8,7 @@ extension Game {
         let wasBreak = isBreak
         let wasFree = freeShot
         let blackball = config.mode == .blackball
-        let strict = blackball || config.eightRules == .international
+        let strict = blackball || config.eightRules != .cafe
         isBreak = false
         freeShot = false
 
@@ -36,10 +36,7 @@ extension Game {
             foul = .noContact
         }
         let pots = o.potted.filter { $0.ball != 0 && $0.ball != 8 }
-        if foul == nil && wasBreak && o.potted.isEmpty {
-            if blackball && o.crossed.count < 2 { foul = .weakBreak }
-            if !blackball && strict && o.railed.count < 4 { foul = .weakBreak }
-        }
+        if foul == nil && wasBreak && blackball && o.potted.isEmpty && o.crossed.count < 2 { foul = .weakBreak }
         if foul == nil && blackball && !wasBreak && !wasFree, let mine, !pots.isEmpty,
            !pots.contains(where: { mine.contains($0.ball) }) {
             foul = .wrongPot
@@ -50,6 +47,7 @@ extension Game {
             if wasBreak {
                 respot(8, at: spec.footSpot)
                 report.notices.append(.respottedBlack)
+                if strict && !blackball && (foul == nil || o.pocket(of: 8) != nil || config.eightRules == .portuguese) { decision = .blackOnBreak }
             } else {
                 var wins = foul == nil && onBlack
                 if wins, let pocket = o.pocket(of: 8) {
@@ -74,14 +72,13 @@ extension Game {
 
         // MARK: Groups
         let asCalled: Bool
-        if config.mode == .eightBall && config.eightRules == .international && config.callShots && !wasBreak {
-            asCalled = pots.contains { $0.ball == shot.calledBall && $0.pocket == shot.calledPocket }
-                || (shot.calledPocket == nil && !pots.isEmpty)
+        if callsEveryShot && !wasBreak {
+            asCalled = isAsCalled(shot, o, pots)
         } else {
             asCalled = true
         }
         if foul == nil && !wasBreak && groups[p] == nil && asCalled {
-            let chosen = pots.first { $0.ball == shot.calledBall && config.callShots } ?? pots.first
+            let chosen = (callsEveryShot ? pots.first { $0.ball == shot.calledBall ?? o.firstContact } : nil) ?? pots.first
             if let chosen, let g = BallGroup.of(chosen.ball) {
                 groups[p] = g
                 groups[q] = g.other
@@ -102,6 +99,10 @@ extension Game {
                 freeShot = true
                 report.notices.append(.freeShot)
                 if o.cuePotted || o.off.contains(0) { inHand = .baulk }
+            } else if strict && wasBreak {
+                // Behind the line, or from where it stopped if it is still on the table.
+                inHand = .baulk
+                report.notices.append(.ballInHand)
             } else if strict {
                 inHand = .anywhere
                 report.notices.append(.ballInHand)
@@ -114,6 +115,13 @@ extension Game {
                 if o.cuePotted || o.off.contains(0) { inHand = .baulk }
             }
             if inHand != .no { bringCueBack() }
+            return report
+        }
+
+        if wasBreak && strict && !blackball && o.potted.isEmpty && o.railed.count < 4 {
+            passTurn()
+            decision = .weakBreak
+            report.notices.append(.weakBreak)
             return report
         }
 
@@ -141,7 +149,12 @@ extension Game {
 
     private var needsBlackCall: Bool {
         guard config.mode == .eightBall else { return false }
-        return config.eightRules == .international || config.house.black == .called
+        return config.eightRules != .cafe || config.house.black == .called
+    }
+
+    private var callsEveryShot: Bool {
+        guard config.mode == .eightBall else { return false }
+        return config.eightRules == .portuguese || (config.eightRules == .international && config.callShots)
     }
 
     /// Puts a ball back on `spot`, or as close behind it as it fits.

@@ -1,11 +1,14 @@
 import Foundation
 
 enum GameMode: String, Codable, CaseIterable, Identifiable {
-    case eightBall, nineBall, blackball, snooker, carom
+    case eightBall, nineBall, tenBall, blackball, snooker, carom
     var id: String { rawValue }
 }
 
-enum EightRules: String, Codable, CaseIterable { case cafe, international }
+enum EightRules: String, Codable, CaseIterable {
+    /// By the house, by the Portuguese competition rules of 2024, by the international rules.
+    case cafe, portuguese, international
+}
 
 /// The rules of the house: they change from café to café.
 struct HouseRules: Codable, Equatable {
@@ -62,8 +65,13 @@ struct MatchConfig: Codable, Equatable {
 
     var table: TableKind {
         switch mode {
-        case .eightBall: return eightRules == .cafe ? .cafe : .international
-        case .nineBall: return .international
+        case .eightBall:
+            switch eightRules {
+            case .cafe: return .cafe
+            case .portuguese: return .portuguese
+            case .international: return .international
+            }
+        case .nineBall, .tenBall: return .international
         case .blackball: return .blackball
         case .snooker: return .snooker
         case .carom: return .carom

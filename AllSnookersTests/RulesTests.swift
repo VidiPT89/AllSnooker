@@ -124,9 +124,9 @@ final class EightBallTests: XCTestCase {
 
     func testInternationalRules() {
         var g = Game(config(.eightBall) { $0.eightRules = .international }, firstPlayer: 0)
-        XCTAssertEqual(g.scripted([hit(0, 1), rail(1), rail(2)]).foul, .weakBreak)
-        XCTAssertEqual(g.inHand, .anywhere)
+        g.isBreak = false
         XCTAssertEqual(g.scripted([hit(0, 1)]).foul, .noCushion)
+        XCTAssertEqual(g.inHand, .anywhere)
         // Dropped, but not where it was called.
         g.turn = 0
         var r = g.scripted([hit(0, 1), drop(1, 2)], call: 1, pocket: 3)
@@ -138,6 +138,99 @@ final class EightBallTests: XCTestCase {
         r = g.scripted([hit(0, 2), drop(2, 2)], call: 2, pocket: 2)
         XCTAssertTrue(r.keepsTurn)
         XCTAssertEqual(g.groups[0], .low)
+    }
+
+    private func strict(_ rules: EightRules) -> Game { Game(config(.eightBall) { $0.eightRules = rules }, firstPlayer: 0) }
+
+    func testAWeakBreakIsAChoiceAndNotAFoul() {
+        for rules in [EightRules.portuguese, .international] {
+            var g = strict(rules)
+            let before = g.balls
+            let r = g.scripted([hit(0, 1), rail(1), rail(2)], moving: [1: Vec(0.1, 0.1)])
+            XCTAssertNil(r.foul)
+            XCTAssertEqual(g.decision, .weakBreak)
+            XCTAssertEqual(g.turn, 1)
+            var same = g, again = g, mine = g
+            same.decide(.play)
+            XCTAssertEqual(same.turn, 1)
+            XCTAssertFalse(same.isBreak)
+            XCTAssertEqual(same.balls, g.balls)
+            again.decide(.passBack)
+            XCTAssertEqual(again.turn, 0)
+            XCTAssertTrue(again.isBreak)
+            mine.decide(.replace)
+            XCTAssertEqual(mine.turn, 1)
+            XCTAssertTrue(mine.isBreak)
+            XCTAssertEqual(mine.balls.count, 16)
+            XCTAssertNotEqual(mine.balls, before, "a new rack, not the same one")
+            XCTAssertEqual(mine.breaker, 0, "the order of the breaks does not change")
+        }
+        var cafe = strict(.cafe)
+        cafe.scripted([hit(0, 1)])
+        XCTAssertNil(cafe.decision)
+    }
+
+    func testAFoulOnTheBreakGivesTheWhiteBehindTheLine() {
+        for rules in [EightRules.portuguese, .international] {
+            var g = strict(rules)
+            XCTAssertEqual(g.scripted([hit(0, 1), drop(1), drop(0)]).foul, .cuePotted)
+            XCTAssertEqual(g.inHand, .baulk)
+            XCTAssertTrue(g.canPlace(g.position(of: 0)!))
+            XCTAssertNil(g.decision)
+            // A ball off the table: the white may stay where it stopped.
+            g = strict(rules)
+            let r = g.scripted([hit(0, 1), .off(3)], moving: [0: Vec(0.2, 0.3)])
+            XCTAssertEqual(r.foul, .offTable)
+            XCTAssertEqual(g.inHand, .baulk)
+            XCTAssertEqual(g.position(of: 0), Vec(0.2, 0.3))
+            XCTAssertFalse(g.has(3))
+        }
+    }
+
+    func testTheBlackOnTheBreakInCompetition() {
+        var g = strict(.portuguese)
+        g.scripted([hit(0, 1), drop(8)])
+        XCTAssertEqual(g.decision, .blackOnBreak)
+        XCTAssertEqual(g.turn, 0)
+        XCTAssertTrue(g.has(8))
+        g.decide(.replace)
+        XCTAssertTrue(g.isBreak)
+        XCTAssertEqual(g.turn, 0)
+        g.scripted([hit(0, 1), drop(8), drop(0)])
+        XCTAssertEqual(g.decision, .blackOnBreak)
+        XCTAssertEqual(g.turn, 1)
+        g.decide(.play)
+        XCTAssertEqual(g.inHand, .baulk)
+        XCTAssertFalse(g.isBreak)
+    }
+
+    func testPortugueseCompetitionRules() {
+        var g = strict(.portuguese)
+        XCTAssertEqual(g.table, .portuguese)
+        XCTAssertEqual(g.spec.length, 2.22)
+        XCTAssertFalse(g.needsCall)
+        g.scripted([hit(0, 1), drop(5)])
+        XCTAssertNil(g.groups[0], "the break does not choose the group")
+        XCTAssertTrue(g.needsCall)
+        // Another ball than the one called: the table stays open and the turn passes.
+        var r = g.scripted([hit(0, 1), drop(9, 4)], call: 1, pocket: 2)
+        XCTAssertNil(r.foul)
+        XCTAssertEqual(g.turn, 1)
+        XCTAssertNil(g.groups[1])
+        // The group is that of the called ball, even when another drops first.
+        r = g.scripted([hit(0, 2), drop(10, 4), drop(2, 2)], call: 2, pocket: 2)
+        XCTAssertTrue(r.keepsTurn)
+        XCTAssertEqual(g.groups[1], .low)
+        XCTAssertEqual(g.scripted([hit(0, 11), drop(11)]).foul, .wrongBall)
+        XCTAssertEqual(g.inHand, .anywhere)
+        g.turn = 1
+        g.keep([0, 8, 12])
+        XCTAssertEqual(g.scripted([hit(0, 8), drop(8, 3)], call: 8, pocket: 2).matchWinner, 0)
+        g = strict(.portuguese)
+        g.isBreak = false
+        g.groups = [.low, .high]
+        g.keep([0, 8, 12])
+        XCTAssertEqual(g.scripted([hit(0, 8), .off(8)]).matchWinner, 1)
     }
 
     func testBestOfThree() {
@@ -214,6 +307,85 @@ final class NineBallTests: XCTestCase {
         g.decide(.passBack)
         XCTAssertEqual(g.turn, 0)
         XCTAssertFalse(g.pushAvailable)
+    }
+}
+
+final class TenBallTests: XCTestCase {
+    private func game() -> Game {
+        var g = Game(config(.tenBall), firstPlayer: 0)
+        g.scripted([hit(0, 1), drop(5)])
+        g.pushAvailable = false
+        return g
+    }
+
+    func testTheRack() {
+        for seed in 1...20 {
+            let g = Game(config(.tenBall) { $0.seed = UInt64(seed) })
+            XCTAssertEqual(g.balls.map(\.id), Array(0...10))
+            XCTAssertEqual(g.position(of: 1)!.distance(to: g.spec.footSpot), 0, accuracy: 0.001)
+            let row = g.balls.filter { abs($0.pos.x - g.position(of: 10)!.x) < 0.005 }
+            XCTAssertEqual(row.count, 3, "the 10 is in the middle of the row of three")
+            XCTAssertEqual(g.position(of: 10)!.y, 0, accuracy: 0.001)
+        }
+    }
+
+    func testOnlyTheCalledBallCounts() {
+        var g = game()
+        XCTAssertTrue(g.needsCall)
+        XCTAssertTrue(g.scripted([hit(0, 1), drop(1, 2)], call: 1, pocket: 2).keepsTurn)
+        XCTAssertEqual(g.legalTargets(), [2])
+        let r = g.scripted([hit(0, 2), drop(2, 3)], call: 2, pocket: 4)
+        XCTAssertNil(r.foul)
+        XCTAssertEqual(g.decision, .notCalled)
+        XCTAssertEqual(g.turn, 1)
+        XCTAssertFalse(g.has(2), "it stays down")
+        g.decide(.passBack)
+        XCTAssertEqual(g.turn, 0)
+    }
+
+    func testTheTenComesBackUntilItIsTheLast() {
+        var g = game()
+        var r = g.scripted([hit(0, 1), hit(1, 10), drop(10, 2)], call: 10, pocket: 2)
+        XCTAssertNil(r.matchWinner)
+        XCTAssertTrue(r.keepsTurn)
+        XCTAssertTrue(g.has(10))
+        XCTAssertTrue(r.notices.contains(.respottedTen))
+        g.keep([0, 9, 10])
+        r = g.scripted([hit(0, 9), drop(9, 2), drop(10, 3)], call: 9, pocket: 2)
+        XCTAssertNil(r.matchWinner)
+        XCTAssertTrue(g.has(10))
+        // In the wrong pocket it also comes back.
+        r = g.scripted([hit(0, 10), drop(10, 5)], call: 10, pocket: 2)
+        XCTAssertNil(r.matchWinner)
+        XCTAssertTrue(g.has(10))
+        XCTAssertEqual(g.decision, .notCalled)
+        g.decide(.passBack)
+        XCTAssertEqual(g.scripted([hit(0, 10), drop(10, 2)], call: 10, pocket: 2).matchWinner, 0)
+    }
+
+    func testTheTenOnTheBreakIsRespotted() {
+        var g = Game(config(.tenBall), firstPlayer: 0)
+        let r = g.scripted([hit(0, 1), drop(10)])
+        XCTAssertNil(r.matchWinner)
+        XCTAssertTrue(r.keepsTurn)
+        XCTAssertTrue(g.has(10))
+        XCTAssertTrue(g.pushAvailable)
+    }
+
+    func testNoPushOutAfterAFoulOnTheBreak() {
+        for mode in [GameMode.nineBall, .tenBall] {
+            var g = Game(config(mode), firstPlayer: 0)
+            g.scripted([hit(0, 1), drop(0)])
+            XCTAssertFalse(g.pushAvailable, mode.rawValue)
+        }
+    }
+
+    func testThreeFoulsInARowLose() {
+        var g = game()
+        for i in 1...3 {
+            g.turn = 0
+            XCTAssertEqual(g.scripted([hit(0, 9)]).matchWinner, i == 3 ? 1 : nil)
+        }
     }
 }
 

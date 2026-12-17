@@ -91,6 +91,7 @@ struct Progress: Codable, Equatable {
         switch game.config.mode {
         case .eightBall, .blackball: full = 8
         case .nineBall: full = 9
+        case .tenBall: full = 10
         case .snooker: full = game.config.reds * 8 + 27
         case .carom: full = .max
         }

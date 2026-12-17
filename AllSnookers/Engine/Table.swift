@@ -1,7 +1,7 @@
 import Foundation
 
 enum TableKind: String, Codable, CaseIterable {
-    case cafe, international, blackball, snooker, carom
+    case cafe, portuguese, international, blackball, snooker, carom
 }
 
 /// Measures of a table, in metres. The origin is the centre, x runs along the length,
@@ -26,6 +26,8 @@ struct TableSpec: Equatable {
     private static let all: [TableKind: TableSpec] = [
         .cafe: TableSpec(kind: .cafe, length: 1.98, width: 0.99, ballRadius: 0.028575,
                          cornerMouth: 0.122, middleMouth: 0.132, holeRadius: 0.060, jawRadius: 0.008),
+        .portuguese: TableSpec(kind: .portuguese, length: 2.22, width: 1.11, ballRadius: 0.028575,
+                               cornerMouth: 0.118, middleMouth: 0.130, holeRadius: 0.060, jawRadius: 0.008),
         .international: TableSpec(kind: .international, length: 2.54, width: 1.27, ballRadius: 0.028575,
                                   cornerMouth: 0.118, middleMouth: 0.130, holeRadius: 0.060, jawRadius: 0.008),
         .blackball: TableSpec(kind: .blackball, length: 1.83, width: 0.915, ballRadius: 0.0254,

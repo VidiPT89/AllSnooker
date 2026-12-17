@@ -195,7 +195,8 @@ final class MatchController {
 
     func name(_ player: Int) -> String {
         if let rival { return player == 0 ? copy[.you] : copy.name(rival.id) }
-        return copy[player == 0 ? .player1 : .player2]
+        let own = (player == 0 ? settings.playerOne : settings.playerTwo).trimmingCharacters(in: .whitespaces)
+        return own.isEmpty ? copy[player == 0 ? .player1 : .player2] : own
     }
 
     var needsCall: Bool { game?.needsCall ?? false }
@@ -263,7 +264,8 @@ final class MatchController {
             let choice = await Task.detached(priority: .userInitiated) { rival.decide(g) }.value
             try? await Task.sleep(for: .seconds(1.3))
             guard let self, token == self.generation else { return }
-            let key: L = choice == .play ? .rivalPlays : choice == .passBack ? .rivalPassesBack : .rivalReplaces
+            let racks = g.decision == .weakBreak || g.decision == .blackOnBreak
+            let key: L = choice == .play ? .rivalPlays : choice == .passBack ? .rivalPassesBack : racks ? .rivalRacks : .rivalReplaces
             self.show(self.copy(key, self.copy.name(rival.id)), foul: false)
             self.decide(choice)
         }
@@ -881,6 +883,8 @@ final class MatchController {
         case .blackWrongPocket: return copy[.blackWrongPocket]
         case .pushOut: return copy[.pushOutNotice]
         case .notAsCalled: return copy[.notAsCalled]
+        case .weakBreak: return copy[.weakBreakNotice]
+        case .respottedTen: return copy[.respottedTen]
         case .onBlack: return copy[.onBlackNotice]
         case .tableOpen: return copy[.openTable]
         case .run(let n): return copy(.breakRun, n)

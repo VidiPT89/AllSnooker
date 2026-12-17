@@ -25,6 +25,12 @@ enum DecisionKind: String, Codable {
     case foul
     /// The same, when a miss was called: the balls can also go back.
     case miss
+    /// After a break that was too soft: accept the table, or rack again for one or the other.
+    case weakBreak
+    /// The black dropped on the break: play on with it re-spotted, or rack and break again.
+    case blackOnBreak
+    /// 10-Ball: a ball dropped that was not the one called. The other player says who goes on.
+    case notCalled
 }
 
 enum DecisionChoice: String, Codable { case play, passBack, replace }
@@ -63,6 +69,8 @@ enum Notice: Codable, Equatable {
     case blackWrongPocket
     case pushOut
     case notAsCalled
+    case weakBreak
+    case respottedTen
     case onBlack
     case tableOpen
     case run(Int)
@@ -116,7 +124,10 @@ struct Game: Codable, Equatable {
     var freeShot = false
     var lastPocket: [Int?] = [nil, nil]
 
-    // 9-Ball
+    /// Times this frame was racked again, so that the new rack is not the same.
+    var reracks: Int?
+
+    // 9-Ball and 10-Ball
     var foulsInRow = [0, 0]
     var pushAvailable = false
 
@@ -157,7 +168,7 @@ struct Game: Codable, Equatable {
     // MARK: Frames
 
     mutating func rack() {
-        balls = Racks.make(config, frame: frameNumber)
+        balls = Racks.make(config, frame: frameNumber + 1000 * (reracks ?? 0))
         turn = breaker
         isBreak = true
         inHand = config.mode == .carom ? .no : .baulk
@@ -185,7 +196,15 @@ struct Game: Codable, Equatable {
         guard frameWinner != nil, matchWinner == nil else { return }
         frameNumber += 1
         breaker = 1 - breaker
+        reracks = nil
         rack()
+    }
+
+    /// The same frame from the start, broken by `player`. Whose turn it is to open the next one does not change.
+    private mutating func rackAgain(for player: Int) {
+        reracks = (reracks ?? 0) + 1
+        rack()
+        turn = player
     }
 
     mutating func concede(_ player: Int) -> ShotReport {
@@ -224,7 +243,7 @@ struct Game: Codable, Equatable {
         var report: ShotReport
         switch config.mode {
         case .eightBall, .blackball: report = playGroups(shot, outcome)
-        case .nineBall: report = playNine(shot, outcome)
+        case .nineBall, .tenBall: report = playRotation(shot, outcome)
         case .snooker: report = playSnooker(shot, outcome, before: before)
         case .carom: report = playCarom(shot, outcome, before: before)
         }
@@ -328,7 +347,7 @@ struct Game: Codable, Equatable {
             let mine = ids.filter { group.contains($0) }
             if freeShot { return ids.filter { $0 != 8 || mine.isEmpty } }
             return mine.isEmpty ? ids.filter { $0 == 8 } : mine
-        case .nineBall:
+        case .nineBall, .tenBall:
             return ids.min().map { [$0] } ?? []
         case .snooker:
             if freeBall { return ids }
@@ -361,9 +380,20 @@ struct Game: Codable, Equatable {
 
     /// Whether the player has to name a pocket for the next shot.
     var needsCall: Bool {
-        guard config.mode == .eightBall, !isBreak else { return false }
-        if config.eightRules == .international { return config.callShots || isOnBlack(turn) }
-        return isOnBlack(turn) && config.house.black == .called
+        guard !isBreak else { return false }
+        if config.mode == .tenBall { return true }
+        guard config.mode == .eightBall else { return false }
+        switch config.eightRules {
+        case .portuguese: return true
+        case .international: return config.callShots || isOnBlack(turn)
+        case .cafe: return isOnBlack(turn) && config.house.black == .called
+        }
+    }
+
+    /// Whether one of `pots` is what the player called. With nothing called, the ball hit first is taken as the obvious one.
+    func isAsCalled(_ shot: Shot, _ o: ShotOutcome, _ pots: [Pot]) -> Bool {
+        guard let pocket = shot.calledPocket else { return pots.contains { $0.ball == o.firstContact } }
+        return pots.contains { $0.ball == shot.calledBall && $0.pocket == pocket }
     }
 
     // MARK: Decisions
@@ -372,8 +402,12 @@ struct Game: Codable, Equatable {
         guard let kind = decision else { return }
         decision = nil
         switch (kind, choice) {
-        case (.push, .passBack):
+        case (.push, .passBack), (.notCalled, .passBack):
             passTurn()
+        case (.weakBreak, .passBack):
+            rackAgain(for: other)
+        case (.weakBreak, .replace), (.blackOnBreak, .replace):
+            rackAgain(for: turn)
         case (.foul, .passBack), (.miss, .passBack):
             freeBall = false
             passTurn()

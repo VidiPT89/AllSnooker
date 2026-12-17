@@ -61,6 +61,7 @@ final class AcademyTests: XCTestCase {
 
 final class LayoutTests: XCTestCase {
     func testEveryChallengeCanBeCleared() {
+        XCTAssertEqual(Challenges.all.count, 24)
         for i in Challenges.all.indices {
             let layout = Challenges.layout(i)
             XCTAssertEqual(layout.targets.count, Challenges.all[i].balls)

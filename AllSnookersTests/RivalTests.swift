@@ -54,8 +54,17 @@ final class RivalTests: XCTestCase {
         }
     }
 
+    func testEightBallEndsUnderEveryRule() {
+        for rules in EightRules.allCases {
+            for k in 1...3 {
+                let c = config(.eightBall) { $0.seed = UInt64(k * 29); $0.eightRules = rules }
+                XCTAssertNotNil(RivalTests.play(c, [Rival(id: .mestre, level: .cafe), Rival(id: .muralha, level: .champion)]).winner, "\(rules) \(k)")
+            }
+        }
+    }
+
     func testTheChampionBeatsTheBeginner() {
-        for mode in [GameMode.eightBall, .nineBall, .snooker] {
+        for mode in [GameMode.eightBall, .nineBall, .tenBall, .snooker] {
             var wins = 0
             for k in 0..<6 {
                 let c = config(mode) { $0.seed = UInt64(k + 1); $0.reds = 6 }
@@ -72,7 +81,7 @@ final class RivalTests: XCTestCase {
     }
 
     func testPlacementIsAlwaysLegal() {
-        for mode in [GameMode.eightBall, .nineBall, .blackball, .snooker] {
+        for mode in [GameMode.eightBall, .nineBall, .tenBall, .blackball, .snooker] {
             for level in RivalLevel.allCases {
                 var g = Game(config(mode), firstPlayer: 0)
                 g.isBreak = false

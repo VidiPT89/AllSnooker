@@ -123,6 +123,14 @@ final class AppModel {
         store.save(match: game)
     }
 
+    /// Records, collection, stars, tournament and the saved match. Settings stay.
+    func eraseProgress() {
+        guard session == nil else { return }
+        save(nil)
+        unlocked = []
+        progress = Progress()
+    }
+
     private func finish(_ game: Game) {
         #if DEBUG
         if MatchController.autopilot != nil { NSLog("AUTOPILOT over %@ winner %d shots %d", game.config.mode.rawValue, game.matchWinner ?? -1, game.stats[0].shots + game.stats[1].shots) }
@@ -209,6 +217,9 @@ final class AppModel {
         switch arguments[i + 1] {
         case "match": open(.match(game(.eightBall, 5, seed: 8, rival: .faisca)))
         case "nine": open(.match(game(.nineBall, 3, seed: 5)))
+        case "ten": open(.match(game(.tenBall, 3, seed: 5)))
+        case "competition": open(.match(Game({ var c = MatchConfig(); c.seed = 3; c.eightRules = .portuguese; return c }(), firstPlayer: 0)))
+        case "setupEight": path = [.setup(.eightBall, friend: true)]
         case "blackball": open(.match(game(.blackball, 4, seed: 6, rival: .muralha)))
         case "snooker": open(.match(game(.snooker, 7, seed: 12)))
         case "carom": open(.match(game(.carom, 3, seed: 4, rival: .tabelas)))

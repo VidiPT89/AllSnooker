@@ -7,18 +7,18 @@ enum L: String, CaseIterable {
     // Home
     case tagline, academy, challenges, daily, tournament, collection, records, settings, practice, twoPlayers, savedMatch, modesHint
     // Modes
-    case eightBall, nineBall, blackball, snooker, carom
-    case eightBallSub, nineBallSub, blackballSub, snookerSub, caromSub
+    case eightBall, nineBall, tenBall, blackball, snooker, carom
+    case eightBallSub, nineBallSub, tenBallSub, blackballSub, snookerSub, caromSub
     // Setup
-    case prepare, rulesWord, cafeRules, internationalRules, cafeRulesNote, internationalRulesNote, callShots, callShotsNote, pushOutRule, pushOutNote
+    case prepare, rulesWord, cafeRules, portugueseRules, internationalRules, cafeRulesNote, portugueseRulesNote, internationalRulesNote, callShots, callShotsNote, pushOutRule, pushOutNote
     case format, bestOf, singleFrame, reds, redsCount, variant, caromFree, caromThree, caromFreeNote, caromThreeNote, target, pointsCount
     case opponent, versusRival, versusFriend, level, beginner, cafeLevel, champion, beginnerNote, cafeLevelNote, championNote, clothWord, tableWord, breakOff
-    case tableCafe, tableInternational, tableBlackball, tableSnooker, tableCarom
+    case tableCafe, tablePortuguese, tableInternational, tableBlackball, tableSnooker, tableCarom
     // Rivals
     case faisca, muralha, tabelas, mestre, faiscaNote, muralhaNote, tabelasNote, mestreNote
     // Rules cards
-    case ruleEight1, ruleEight2, ruleEight3, ruleEight4, ruleEightIntl2, ruleEightIntl4
-    case ruleNine1, ruleNine2, ruleNine3, ruleNine4
+    case ruleEight1, ruleEight2, ruleEight3, ruleEight4, ruleEightIntl2, ruleEightIntl4, ruleEightPt2
+    case ruleNine1, ruleNine2, ruleNine3, ruleNine4, ruleTen2, ruleTen3
     case ruleBlack1, ruleBlack2, ruleBlack3, ruleBlack4
     case ruleSnooker1, ruleSnooker2, ruleSnooker3, ruleSnooker4
     case ruleCarom1, ruleCarom2, ruleCarom3, gotIt
@@ -30,6 +30,7 @@ enum L: String, CaseIterable {
     // Notices
     case foulCuePotted, foulOffTable, foulNoContact, foulWrongBall, foulNoCushion, foulWeakBreak, foulWrongPot, foulPoints, foulWord
     case groupsTo, twoShots, freeShot, freeBall, missCalled, ballInHand, respottedBlack, threeFouls, warnTwoFouls, blackTooSoon, blackWrongPocket
+    case decisionWeakBreak, decisionBlackOnBreak, decisionNotCalled, chooseBreakAgain, chooseRack, rivalRacks, weakBreakNotice, respottedTen
     case pushOutNotice, notAsCalled, onBlackNotice, greatShot
     // Decisions
     case decisionTitle, decisionPush, decisionFoul, decisionMiss, choosePlay, choosePassBack, chooseReplace, rivalPlays, rivalPassesBack, rivalReplaces
@@ -58,6 +59,7 @@ enum L: String, CaseIterable {
     case language, appearance, dark, light, system, sound, effects, effectsVolume, ambience, ambienceVolume, haptics
     case aiming, aimLine, long, short, sensitivity, barSide, leftSide, rightSide, tableAndGame, clothSpeed, slow, normal, fast, replays, colourBlind, colourBlindNote
     case houseRules, houseNote, penalty, penaltyTwo, penaltyHand, blackPocket, blackCalled, blackOpposite, blackAny
+    case data, erase, eraseNote, eraseAsk
     case about, version, website, privacy, intro
 }
 
@@ -85,6 +87,7 @@ extension Copy {
         switch mode {
         case .eightBall: return self[.eightBall]
         case .nineBall: return self[.nineBall]
+        case .tenBall: return self[.tenBall]
         case .blackball: return self[.blackball]
         case .snooker: return self[.snooker]
         case .carom: return self[.carom]
@@ -99,6 +102,7 @@ extension Copy {
         switch mode {
         case .eightBall: return self[.eightBallSub]
         case .nineBall: return self[.nineBallSub]
+        case .tenBall: return self[.tenBallSub]
         case .blackball: return self[.blackballSub]
         case .snooker: return self[.snookerSub]
         case .carom: return self[.caromSub]
@@ -109,7 +113,8 @@ extension Copy {
         let keys: [L]
         switch config.mode {
         case .eightBall: keys = config.eightRules == .cafe ? [.ruleEight1, .ruleEight2, .ruleEight3, .ruleEight4]
-            : [.ruleEight1, .ruleEightIntl2, .ruleEight3, .ruleEightIntl4]
+            : [.ruleEight1, config.eightRules == .portuguese ? .ruleEightPt2 : .ruleEightIntl2, .ruleEight3, .ruleEightIntl4]
+        case .tenBall: keys = [.ruleNine1, .ruleTen2, .ruleTen3, .ruleNine3, .ruleNine4]
         case .nineBall: keys = [.ruleNine1, .ruleNine2, .ruleNine3, .ruleNine4]
         case .blackball: keys = [.ruleBlack1, .ruleBlack2, .ruleBlack3, .ruleBlack4]
         case .snooker: keys = [.ruleSnooker1, .ruleSnooker2, .ruleSnooker3, .ruleSnooker4]
@@ -155,6 +160,7 @@ extension Copy {
     func name(_ table: TableKind) -> String {
         switch table {
         case .cafe: return self[.tableCafe]
+        case .portuguese: return self[.tablePortuguese]
         case .international: return self[.tableInternational]
         case .blackball: return self[.tableBlackball]
         case .snooker: return self[.tableSnooker]

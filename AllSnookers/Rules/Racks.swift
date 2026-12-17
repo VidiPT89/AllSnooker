@@ -53,6 +53,15 @@ enum Racks {
                 out.append(Game.Spot(id: id, pos: p))
             }
             out.append(Game.Spot(id: 0, pos: Vec(spec.baulkX - 0.03, 0.12)))
+        case .tenBall:
+            let spots = triangle(spec.footSpot, rows: 4)
+            var rest = Array(2...9)
+            rest.shuffle(using: &rng)
+            for (i, p) in spots.enumerated() {
+                let id = i == 0 ? 1 : i == 4 ? 10 : rest.removeLast()
+                out.append(Game.Spot(id: id, pos: p))
+            }
+            out.append(Game.Spot(id: 0, pos: Vec(spec.baulkX - 0.03, 0.12)))
         case .snooker:
             let rows = config.reds >= 15 ? 5 : config.reds >= 10 ? 4 : 3
             let apex = spec.colourSpot(6) + Vec(2 * r + 0.003, 0)

@@ -20,12 +20,12 @@ struct SetupView: View {
             opponent
             if config.mode == .eightBall {
                 section(.rulesWord) {
-                    OrangeSegmented(options: [(EightRules.cafe, t[.cafeRules]), (.international, t[.internationalRules])], selection: $config.eightRules, identifier: "rules")
-                    note(config.eightRules == .cafe ? .cafeRulesNote : .internationalRulesNote)
+                    OrangeSegmented(options: [(EightRules.cafe, t[.cafeRules]), (.portuguese, t[.portugueseRules]), (.international, t[.internationalRules])], selection: $config.eightRules, identifier: "rules")
+                    note(config.eightRules == .cafe ? .cafeRulesNote : config.eightRules == .portuguese ? .portugueseRulesNote : .internationalRulesNote)
                     if config.eightRules == .international { toggle(.callShots, .callShotsNote, $config.callShots) }
                 }
             }
-            if config.mode == .nineBall {
+            if config.mode == .nineBall || config.mode == .tenBall {
                 section(.rulesWord) { toggle(.pushOutRule, .pushOutNote, $config.pushOut) }
             }
             if config.mode == .snooker {
@@ -62,10 +62,14 @@ struct SetupView: View {
     }
 
     private var opponent: some View {
+        @Bindable var app = app
         let t = app.t
         return section(.opponent) {
             OrangeSegmented(options: [(false, t[.versusRival]), (true, t[.versusFriend])], selection: $friend, identifier: "opponent")
-            if !friend {
+            if friend {
+                name($app.settings.playerOne, .player1, "name.one")
+                name($app.settings.playerTwo, .player2, "name.two")
+            } else {
                 HStack(alignment: .top, spacing: 8) {
                     ForEach(RivalID.allCases) { id in
                         Button {
@@ -95,6 +99,23 @@ struct SetupView: View {
                 Text(t.note(level)).font(.footnote).foregroundStyle(Palette.secondaryText)
             }
         }
+    }
+
+    private func name(_ value: Binding<String>, _ placeholder: L, _ id: String) -> some View {
+        TextField(app.t[placeholder], text: Binding(get: { value.wrappedValue }, set: { value.wrappedValue = String($0.prefix(SettingsData.nameLength)) }))
+            .font(Typo.label)
+            .foregroundStyle(Palette.text)
+            .textInputAutocapitalization(.words)
+            .autocorrectionDisabled()
+            .submitLabel(.done)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 46)
+            .overlay(alignment: .trailing) {
+                Image(systemName: "pencil").font(.footnote.bold()).foregroundStyle(Palette.accentText).padding(.trailing, 14).allowsHitTesting(false).accessibilityHidden(true)
+            }
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Palette.orange.opacity(0.45), lineWidth: 1))
+            .accessibilityLabel(app.t[placeholder])
+            .accessibilityIdentifier(id)
     }
 
     private func section(_ title: L, @ViewBuilder _ content: () -> some View) -> some View {

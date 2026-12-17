@@ -101,7 +101,9 @@ struct Rival: Equatable {
             chance = 0
         }
         switch kind {
-        case .push: return chance > 0.42 ? .play : .passBack
+        case .push, .notCalled: return chance > 0.42 ? .play : .passBack
+        case .weakBreak: return chance > 0.2 || level == .beginner ? .play : .replace
+        case .blackOnBreak: return .play
         case .foul: return chance > 0.2 || open.freeBall || level == .beginner ? .play : .passBack
         case .miss:
             if chance > 0.35 || open.freeBall { return .play }
@@ -254,7 +256,7 @@ struct Rival: Equatable {
         let spec = game.spec
         let side = rng.unit() < 0.5 ? -1.0 : 1.0
         var g = game
-        let spot = Vec(spec.baulkX - 0.02, side * (game.config.mode == .nineBall ? 0.18 : 0.07))
+        let spot = Vec(spec.baulkX - 0.02, side * ([.nineBall, .tenBall].contains(game.config.mode) ? 0.18 : 0.07))
         g.place(spot)
         let cue = g.position(of: 0)!
         let apex = g.balls.filter { $0.id != 0 }.min { $0.pos.x < $1.pos.x }!.pos
