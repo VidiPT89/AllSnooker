@@ -1,0 +1,14 @@
+name: Checks
+on:
+  push:
+  pull_request:
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the engine, rules, rival and texts
+        run: ./scripts/test.sh
+      - name: Build for iOS
+        run: xcodebuild -project AllSnookers.xcodeproj -scheme AllSnookers -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
