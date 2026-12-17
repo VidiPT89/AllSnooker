@@ -253,8 +253,9 @@ private struct RoomBackground: View {
 
     var body: some View {
         ZStack {
-            Palette.chrome
-            RadialGradient(colors: [Palette.orange.opacity(scheme == .dark ? 0.20 : 0.28), .clear], center: .center, startRadius: 20, endRadius: 620)
+            LinearGradient(colors: [Palette.chrome2, Palette.chrome], startPoint: .top, endPoint: .bottom)
+            RadialGradient(colors: [Color(hex: 0x14965A).opacity(scheme == .dark ? 0.42 : 0.26), .clear], center: .center, startRadius: 20, endRadius: 640)
+            RadialGradient(colors: [Palette.amber.opacity(scheme == .dark ? 0.09 : 0.18), .clear], center: .top, startRadius: 0, endRadius: 360)
         }
         .ignoresSafeArea()
     }

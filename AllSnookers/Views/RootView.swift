@@ -85,6 +85,7 @@ struct Screen<Content: View>: View {
     var subtitle: String?
     var width: CGFloat = 720
     @ViewBuilder var content: Content
+    @State private var shown = false
 
     var body: some View {
         ScrollView {
@@ -101,7 +102,9 @@ struct Screen<Content: View>: View {
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 18)
             .padding(.bottom, 30)
+            .cascade(0, shown: shown)
         }
+        .onAppear { shown = true }
         .scrollBounceBehavior(.basedOnSize)
         .background(ChromeBackground())
         .navigationTitle(title)

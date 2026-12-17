@@ -183,6 +183,7 @@ struct ResultPanel: View {
             }
         }
         .scaleEffect(shown ? 1 : 0.4)
+        .background { if mine { Rays().frame(width: 250, height: 250).opacity(shown ? 1 : 0) } }
         Text(controller.rival == nil ? t(final ? .winsMatch : .winsFrame, controller.name(winner))
              : cup ? t[.cupWon] : final ? t[mine ? .victory : .defeat] : mine ? t[.frameWon] : t(.winsFrame, controller.name(1)))
             .font(Typo.title(26))
@@ -197,26 +198,26 @@ struct ResultPanel: View {
                 Text(controller.name(1)).font(Typo.caption)
             }
             .foregroundStyle(Palette.secondaryText)
-            if g.config.mode == .snooker || g.config.mode == .carom { row(.pointsWord, g.points.map(String.init)) }
-            if g.config.mode == .carom { row(.innings, g.innings.map(String.init)) }
-            row(.accuracy, g.stats.map { "\(Int(($0.accuracy * 100).rounded()))%" })
-            row(.bestRun, g.stats.map { "\($0.bestRun)" })
-            row(.fouls, g.stats.map { "\($0.fouls)" })
+            if g.config.mode == .snooker || g.config.mode == .carom { row(.pointsWord, g.points) }
+            if g.config.mode == .carom { row(.innings, g.innings) }
+            row(.accuracy, g.stats.map { Int(($0.accuracy * 100).rounded()) }, "%")
+            row(.bestRun, g.stats.map(\.bestRun))
+            row(.fouls, g.stats.map(\.fouls))
         }
     }
 
-    private func row(_ key: L, _ values: [String]) -> some View {
+    private func row(_ key: L, _ values: [Int], _ suffix: String = "") -> some View {
         GridRow {
-            Text(values[0]).font(Typo.number(18)).foregroundStyle(Palette.text)
+            CountUp(value: values[0], suffix: suffix).font(Typo.number(18)).foregroundStyle(Palette.text)
             Text(app.t[key]).font(.footnote).foregroundStyle(Palette.secondaryText).frame(minWidth: 110)
-            Text(values[1]).font(Typo.number(18)).foregroundStyle(Palette.text)
+            CountUp(value: values[1], suffix: suffix).font(Typo.number(18)).foregroundStyle(Palette.text)
         }
         .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
     private func clear(_ run: ClearRun) -> some View {
-        StarsView(count: run.stars, size: 38).scaleEffect(shown ? 1 : 0.4)
+        LandingStars(count: run.stars)
         Text(app.t[run.status == .cleared ? .cleared : .notCleared]).font(Typo.title(26)).foregroundStyle(Palette.text).accessibilityIdentifier("result.title")
         Text("\(app.t[.shotsWord]): \(run.used)").font(Typo.label).foregroundStyle(Palette.secondaryText)
         if case .daily(let key) = controller.kind, run.status == .cleared { DailyShare(key: key, shots: run.used, stars: run.stars) }
@@ -224,7 +225,7 @@ struct ResultPanel: View {
 
     @ViewBuilder
     private var lesson: some View {
-        StarsView(count: Lesson.stars(controller.successes), size: 38).scaleEffect(shown ? 1 : 0.4)
+        LandingStars(count: Lesson.stars(controller.successes))
         Text(app.t[.lessonDone]).font(Typo.title(26)).foregroundStyle(Palette.text).accessibilityIdentifier("result.title")
         Text("\(controller.successes)/\(Lesson.attempts)").font(Typo.number(24)).foregroundStyle(Palette.accentText)
     }

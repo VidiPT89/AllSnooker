@@ -18,20 +18,21 @@ struct IntroView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                Palette.ink
+                Palette.night
                 if !reduceMotion {
                     TimelineView(.animation) { timeline in
                         let t = timeline.date.timeIntervalSince(started)
                         Canvas { context, size in draw(context, size, t) }
                     }
                 } else {
-                    RadialGradient(colors: [Palette.orangeDeep.opacity(0.55), .clear], center: .center, startRadius: 0, endRadius: geometry.size.height * 0.5)
+                    RadialGradient(colors: [Color(hex: 0x14965A).opacity(0.6), .clear], center: .center, startRadius: 0, endRadius: geometry.size.height * 0.5)
                 }
 
-                VStack(spacing: 14) {
-                    AppLogo(size: min(132, geometry.size.height * 0.24))
-                    Wordmark(size: min(52, geometry.size.width * 0.125), color: .white)
-                        .shadow(color: .black.opacity(0.6), radius: 10, y: 3)
+                ZStack {
+                    let logo = min(270, geometry.size.width * 0.66, geometry.size.height * 0.46)
+                    Rays().frame(width: logo * 2.3, height: logo * 2.3)
+                    AppLogo(size: logo, shines: true)
+                        .shadow(color: Palette.amber.opacity(0.45), radius: 34)
                         .accessibilityIdentifier("intro.title")
                 }
                 .scaleEffect(titleIn || reduceMotion ? 1 : 0.35)
@@ -93,7 +94,7 @@ struct IntroView: View {
         let centre = CGPoint(x: size.width / 2, y: size.height * 0.42)
         c.opacity = lamp * flicker
         c.fill(Path(CGRect(origin: .zero, size: size)), with: .radialGradient(
-            Gradient(stops: [.init(color: RGB(0xC96A14).color, location: 0), .init(color: RGB(0x7A3A0C).color, location: 0.4), .init(color: Palette.ink, location: 1)]),
+            Gradient(stops: [.init(color: RGB(0x1E9A5C).color, location: 0), .init(color: RGB(0x0C4A2E).color, location: 0.4), .init(color: Palette.night, location: 1)]),
             center: centre, startRadius: 0, endRadius: max(size.width, size.height) * 0.62))
 
         // The break runs up the screen, on the real physics.

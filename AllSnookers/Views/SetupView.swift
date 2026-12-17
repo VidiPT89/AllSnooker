@@ -193,6 +193,7 @@ struct PracticeView: View {
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityIdentifier("practice.\(mode.rawValue)")
+                .rise()
             }
         }
     }

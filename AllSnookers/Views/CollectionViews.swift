@@ -80,6 +80,7 @@ struct CollectionView: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier(id)
+        .rise()
     }
 }
 
@@ -90,12 +91,12 @@ struct RecordsView: View {
         let t = app.t, p = app.progress
         Screen(title: t[.records], subtitle: p.totalPlayed == 0 ? t[.noRecords] : t[.recordsSub]) {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
-                stat(.bestBreak, p.record(.snooker).bestRun, "sparkles")
-                stat(.totalPots, p.pots, "circle.circle.fill")
-                stat(.clearances, p.clearances, "wand.and.stars")
-                stat(.bestStreak, p.bestStreak, "flame.fill")
-                stat(.cupsWon, p.cups.values.reduce(0, +), "trophy.fill")
-                stat(.played, p.totalPlayed, "number")
+                stat(.bestBreak, p.record(.snooker).bestRun, "sparkles", 0)
+                stat(.totalPots, p.pots, "circle.circle.fill", 1)
+                stat(.clearances, p.clearances, "wand.and.stars", 2)
+                stat(.bestStreak, p.bestStreak, "flame.fill", 7)
+                stat(.cupsWon, p.cups.values.reduce(0, +), "trophy.fill", 3)
+                stat(.played, p.totalPlayed, "number", 4)
             }
             ForEach(GameMode.allCases) { mode in
                 let r = p.record(mode)
@@ -106,25 +107,18 @@ struct RecordsView: View {
                         cell(.lost, r.lost)
                         cell(.bestSeries, r.bestRun)
                     }
-                    GeometryReader { g in
-                        let share = r.played == 0 ? 0 : Double(r.won) / Double(r.played)
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Palette.faintText.opacity(0.25))
-                            Capsule().fill(LinearGradient(colors: [Palette.amber, Palette.orange], startPoint: .leading, endPoint: .trailing)).frame(width: g.size.width * share)
-                        }
-                    }
-                    .frame(height: 6)
-                    .accessibilityHidden(true)
+                    ShareBar(share: r.played == 0 ? 0 : Double(r.won) / Double(r.played))
                 }
                 .card(padding: 14, radius: 20)
+                .rise()
             }
         }
     }
 
-    private func stat(_ key: L, _ value: Int, _ icon: String) -> some View {
+    private func stat(_ key: L, _ value: Int, _ icon: String, _ colour: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Image(systemName: icon).font(.headline).foregroundStyle(Palette.orange)
-            Text("\(value)").font(Typo.number(28)).foregroundStyle(Palette.text)
+            BallBadge(icon: icon, rgb: BallBadge.colour(colour), size: 38)
+            CountUp(value: value).font(Typo.number(30)).foregroundStyle(Palette.text)
             Text(app.t[key]).font(.caption).foregroundStyle(Palette.secondaryText).lineLimit(2).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
@@ -140,5 +134,24 @@ struct RecordsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The part of the matches won, filling up when it shows.
+private struct ShareBar: View {
+    let share: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var full = false
+
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.faintText.opacity(0.25))
+                Capsule().fill(LinearGradient(colors: [Palette.amber, Palette.orange], startPoint: .leading, endPoint: .trailing)).frame(width: g.size.width * (full ? share : 0))
+            }
+        }
+        .frame(height: 7)
+        .onAppear { withAnimation(reduceMotion ? nil : .spring(duration: 0.9).delay(0.25)) { full = true } }
+        .accessibilityHidden(true)
     }
 }

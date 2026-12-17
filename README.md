@@ -38,7 +38,7 @@
 - ✅ A short opening presentation where the break scatters the rack, then straight into the home screen
 - ✅ Language in Settings: Português (PT-PT) and English, independent of the system language
 - ✅ Dark mode, Light mode and System mode, in Settings
-- ✅ Colour identity taken from [ividi.dev](https://ividi.dev/): burnt orange, amber and near-black
+- ✅ The gold and cloth green of the logo on every screen, with balls that drift behind the menus, light that trails fast shots, sparks on hard contacts and a table that lights up when you sit down to play
 - ✅ Synthesised sound (no audio files) and haptic feedback, both optional
 - ✅ VoiceOver labels, Reduce Motion support, a colour-blind mode with symbols on the balls, aiming at any ball by VoiceOver action, and layouts for iPhone and iPad
 - ✅ Offline play, no accounts, no ads and no analytics
@@ -108,7 +108,7 @@ The checks cover collisions, slide and roll, follow and draw, cushions, pockets,
 
 The same checks and a build for iOS run on GitHub with every push.
 
-In Xcode, `⌘U` runs those same tests plus interface tests on the simulator: the opening presentation, starting, pausing and leaving a match, the question before a saved match is replaced, a real drag and release on the table, switching language and appearance, player names, erasing progress, the collection and records on a fresh install, an academy lesson, and landscape on iPad.
+In Xcode, `⌘U` runs those same tests plus interface tests on the simulator: the opening presentation, choosing a game, starting, pausing and leaving a match, the question before a saved match is replaced, a real drag and release on the table, switching language and appearance, player names, erasing progress, the collection and records on a fresh install, an academy lesson, and landscape on iPad.
 
 ## 📚 Rules
 

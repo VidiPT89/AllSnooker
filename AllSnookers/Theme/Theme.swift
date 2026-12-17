@@ -1,22 +1,24 @@
 import SwiftUI
 import UIKit
 
-/// iVidi.dev identity: burnt orange, amber and near-black. In light mode, warm white and sand.
+/// The gold and the cloth green of the logo, on near-black or on warm white.
 enum Palette {
     static let ink = Color(hex: 0x0A0A0F)
+    /// The dark green of the presentation, the same as the launch screen.
+    static let night = Color(hex: 0x04140E)
     static let orange = Color(hex: 0xF99C00)
     static let amber = Color(hex: 0xFCBB00)
     static let orangeDeep = Color(hex: 0xDD7400)
     static let danger = Color(hex: 0xEF4444)
     static let ok = Color(hex: 0x22C55E)
 
-    /// Screen background: ink in dark, whitewash in light.
-    static let chrome = Color(dynamic: UIColor(hex: 0x0A0A0F), light: UIColor(hex: 0xF7F3EA))
+    /// Screen background: green so dark that it is nearly black, or whitewash.
+    static let chrome = Color(dynamic: UIColor(hex: 0x050B09), light: UIColor(hex: 0xF7F3EA))
     /// A second tone for gradients behind the chrome.
-    static let chrome2 = Color(dynamic: UIColor(hex: 0x12121F), light: UIColor(hex: 0xEDE2CB))
+    static let chrome2 = Color(dynamic: UIColor(hex: 0x0B1F17), light: UIColor(hex: 0xE6E8D6))
     /// Raised surfaces.
-    static let surface = Color(dynamic: UIColor(hex: 0x12121F), light: UIColor(hex: 0xFFFDF8))
-    static let surfaceStroke = Color(dynamic: UIColor(white: 1, alpha: 0.08), light: UIColor(red: 0.45, green: 0.32, blue: 0.12, alpha: 0.14))
+    static let surface = Color(dynamic: UIColor(hex: 0x10201A), light: UIColor(hex: 0xFFFDF8))
+    static let surfaceStroke = Color(dynamic: UIColor(red: 0.99, green: 0.80, blue: 0.35, alpha: 0.16), light: UIColor(red: 0.45, green: 0.32, blue: 0.12, alpha: 0.14))
     static let text = Color(dynamic: UIColor(hex: 0xE2E8F0), light: UIColor(hex: 0x0A0A0F))
     static let secondaryText = Color(dynamic: UIColor(hex: 0x94A3B8), light: UIColor(hex: 0x5B5246))
     static let faintText = Color(dynamic: UIColor(hex: 0x5B6474), light: UIColor(hex: 0x8F8576))
@@ -92,6 +94,7 @@ struct PrimaryButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: tall ? 22 : 18, style: .continuous)
                     .fill(LinearGradient(colors: [Palette.amber, Palette.orange, Palette.orangeDeep],
                                          startPoint: .top, endPoint: .bottom))
+                    .overlay { if tall && isEnabled { Shine().clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)) } }
                     .shadow(color: Palette.orange.opacity(configuration.isPressed ? 0.2 : 0.5),
                             radius: configuration.isPressed ? 4 : 16, y: configuration.isPressed ? 2 : 8)
             )
@@ -225,27 +228,20 @@ struct CascadeIn: ViewModifier {
     }
 }
 
-/// The background of menu screens: chrome with a soft warm glow.
-struct ChromeBackground: View {
-    var body: some View {
-        ZStack {
-            Palette.chrome
-            RadialGradient(colors: [Palette.orange.opacity(0.16), .clear], center: .topTrailing, startRadius: 10, endRadius: 520)
-            RadialGradient(colors: [Palette.amber.opacity(0.08), .clear], center: .bottomLeading, startRadius: 10, endRadius: 460)
-        }
-        .ignoresSafeArea()
-    }
-}
-
-/// The wordmark: rounded heavy type, "All" in burnt orange.
+/// The wordmark, in the gold and silver of the logo.
 struct Wordmark: View {
     var size: CGFloat = 52
-    var color: Color = Palette.text
+    /// On a picture or a dark card, whatever the appearance.
+    var onDark = false
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        (Text("All").foregroundStyle(Palette.orange) + Text("Snookers").foregroundStyle(color))
-            .font(Typo.title(size))
-            .tracking(-size * 0.03)
+        let silver = onDark || scheme == .dark
+        (Text("All").foregroundStyle(LinearGradient(colors: [Palette.amber, Palette.orange, Palette.orangeDeep], startPoint: .top, endPoint: .bottom))
+            + Text("Snookers").foregroundStyle(LinearGradient(colors: silver ? [.white, Color(hex: 0xDDE3EA), Color(hex: 0x9AA6B4)] : [Color(hex: 0x1F4A37), Color(hex: 0x0B2A1D)],
+                                                               startPoint: .top, endPoint: .bottom)))
+            .font(.system(size: size, weight: .black).italic())
+            .tracking(-size * 0.035)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .accessibilityLabel("AllSnookers")
@@ -274,7 +270,8 @@ struct OrangeSegmented<Value: Hashable>: View {
                 } label: {
                     Text(option.1)
                         .font(.system(.subheadline, design: .rounded).weight(selected ? .heavy : .semibold))
-                        .lineLimit(1)
+                        .lineLimit(option.1.count > 12 && options.count > 2 ? 2 : 1)
+                        .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.65)
                         .padding(.horizontal, 8)
                         .foregroundStyle(selected ? Palette.ink : Palette.text)
@@ -336,6 +333,7 @@ struct StarsView: View {
 /// The app icon, drawn with the same rounded corners as on the home screen.
 struct AppLogo: View {
     var size: CGFloat = 96
+    var shines = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous)
@@ -343,8 +341,9 @@ struct AppLogo: View {
             .resizable()
             .interpolation(.high)
             .frame(width: size, height: size)
+            .overlay { if shines { Shine(every: 3.4, strength: 0.55) } }
             .clipShape(shape)
-            .overlay(shape.strokeBorder(.white.opacity(0.14), lineWidth: max(0.5, size / 160)).allowsHitTesting(false))
+            .overlay(shape.strokeBorder(Palette.amber.opacity(0.35), lineWidth: max(0.5, size / 160)).allowsHitTesting(false))
             .shadow(color: .black.opacity(0.35), radius: size * 0.1, y: size * 0.04)
             .accessibilityLabel("AllSnookers")
     }

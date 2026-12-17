@@ -38,6 +38,7 @@
 		65EF57AE26E73C9DB3793DFE /* Tournament.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7BFA820B9B62F9E47CFD0B6 /* Tournament.swift */; };
 		6683768483526DE45343B202 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AFCF98CC7C490B44D37B86F /* RootView.swift */; };
 		72FD565E7093C428A2255043 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17908CC3366672AE930CBDB2 /* Settings.swift */; };
+		7A96838A76F9F1A81EE6600A /* Stage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAF5EE314482AA6D6C6E81D0 /* Stage.swift */; };
 		800E9DAD9EF242B7FECE6980 /* Portrait.swift in Sources */ = {isa = PBXBuildFile; fileRef = B15390DB6E955909280B2BCB /* Portrait.swift */; };
 		803179CB6040AC1FEC3B3340 /* RotationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAA64C37EE70ADF8C853C08B /* RotationRules.swift */; };
 		8458B8DE4EF8CB76DC0975AA /* World.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15EB52F9D0F64360C97007A3 /* World.swift */; };
@@ -132,6 +133,7 @@
 		D6F0CEF83A818EE0AE4291F0 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		E2BFE18356E626ED8E7856E1 /* Catalogue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalogue.swift; sourceTree = "<group>"; };
 		E75542DCB056851FC6CB93FC /* AllSnookersTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AllSnookersTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EAF5EE314482AA6D6C6E81D0 /* Stage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stage.swift; sourceTree = "<group>"; };
 		F0511503060E5382C579D9F1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F4D14FD4714DF95E1CDEF160 /* Layouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layouts.swift; sourceTree = "<group>"; };
 		F86CE5D88F513A9FDC64E76E /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
@@ -280,6 +282,7 @@
 			isa = PBXGroup;
 			children = (
 				146CF91734F2A6986FF36DEC /* Looks.swift */,
+				EAF5EE314482AA6D6C6E81D0 /* Stage.swift */,
 				8728D42CF31BC4842E0004E2 /* Theme.swift */,
 			);
 			path = Theme;
@@ -482,6 +485,7 @@
 				0EF738F521AC0234B5E3F7C6 /* ShotFinder.swift in Sources */,
 				3DBE7CCB5F1953EA3C673786 /* SnookerRules.swift in Sources */,
 				39A4232C7C716C5130163E46 /* SoundEngine.swift in Sources */,
+				7A96838A76F9F1A81EE6600A /* Stage.swift in Sources */,
 				2EB9A336BD5317E69984E614 /* Store.swift in Sources */,
 				4569EB8F56BA78B7B9EE0E74 /* Table.swift in Sources */,
 				E9DFE762B6C7E4F1BE8E272A /* TableScene.swift in Sources */,

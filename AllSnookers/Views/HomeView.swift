@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
 
     var body: some View {
@@ -15,7 +16,7 @@ struct HomeView: View {
                     if wide {
                         HStack(alignment: .top, spacing: 24) {
                             VStack(spacing: 14) {
-                                carousel(width: min(560, geometry.size.width * 0.5))
+                                carousel(width: min(560, geometry.size.width * 0.5), bleed: 0)
                                 playButtons
                             }
                             .frame(maxWidth: .infinity)
@@ -26,7 +27,7 @@ struct HomeView: View {
                             .frame(maxWidth: .infinity)
                         }
                     } else {
-                        carousel(width: geometry.size.width)
+                        carousel(width: min(760, geometry.size.width), bleed: 18)
                         playButtons
                         if app.savedMatch != nil { savedCard }
                         tiles(columns: geometry.size.width > 600 ? 3 : 2)
@@ -51,7 +52,8 @@ struct HomeView: View {
 
     private var header: some View {
         HStack {
-            Wordmark(size: 34)
+            AppLogo(size: 48, shines: true).accessibilityHidden(true)
+            Wordmark(size: 31)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("home.title")
             Spacer()
@@ -63,18 +65,33 @@ struct HomeView: View {
         .cascade(0, shown: shown)
     }
 
-    private func carousel(width: CGFloat) -> some View {
+    private func carousel(width: CGFloat, bleed: CGFloat) -> some View {
         @Bindable var app = app
+        let card = min(620, width - (bleed > 0 ? 88 : 44))
+        let margin = (width - card) / 2
         return VStack(spacing: 8) {
-            TabView(selection: $app.selectedMode) {
-                ForEach(GameMode.allCases) { mode in
-                    ModeCard(mode: mode, active: app.selectedMode == mode && app.session == nil && app.path.isEmpty && app.introDone)
-                        .padding(.horizontal, 2)
-                        .tag(mode)
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 4) {
+                    ForEach(GameMode.allCases, id: \.self) { mode in
+                        ModeCard(mode: mode, active: app.selectedMode == mode && app.session == nil && app.path.isEmpty && app.introDone)
+                            .frame(width: card)
+                            // The next tables turn away, as if the player walked around the room.
+                            .scrollTransition(.interactive, axis: .horizontal) { [reduceMotion] view, phase in
+                                let edge: UnitPoint = phase.value > 0 ? .leading : .trailing
+                                return view.scaleEffect(reduceMotion ? 1 : 1 - abs(phase.value) * 0.08, anchor: edge)
+                                    .rotation3DEffect(.degrees(reduceMotion ? 0 : phase.value * -18), axis: (x: 0, y: 1, z: 0), anchor: edge, perspective: 0.5)
+                                    .opacity(1 - abs(phase.value) * 0.45)
+                            }
+                    }
                 }
+                .scrollTargetLayout()
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: min(width, 724) * 0.53 + 74)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: Binding(get: { app.selectedMode }, set: { if let mode = $0 { app.selectedMode = mode } }), anchor: .center)
+            .contentMargins(.horizontal, margin, for: .scrollContent)
+            .scrollIndicators(.hidden)
+            .frame(height: card * 0.56 + 76)
+            .padding(.horizontal, -bleed)
             .onChange(of: app.selectedMode) { _, _ in
                 SoundEngine.shared.play(.tick)
                 Haptics.shared.play(.selection)
@@ -158,11 +175,7 @@ struct HomeView: View {
             ForEach(Array(list.enumerated()), id: \.element.id) { i, tile in
                 Button { app.path.append(tile.route) } label: {
                     HStack(spacing: 11) {
-                        Image(systemName: tile.icon)
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(Palette.ink)
-                            .frame(width: 40, height: 40)
-                            .background(Circle().fill(LinearGradient(colors: [Palette.amber, Palette.orange], startPoint: .top, endPoint: .bottom)))
+                        BallBadge(icon: tile.icon, rgb: BallBadge.colour(i))
                         VStack(alignment: .leading, spacing: 1) {
                             Text(app.t[tile.title]).font(Typo.label).foregroundStyle(Palette.text).lineLimit(2).minimumScaleFactor(0.75)
                             if let detail = tile.detail { Text(detail).font(.caption2.weight(.semibold)).foregroundStyle(Palette.accentText).lineLimit(1).minimumScaleFactor(0.7) }
@@ -190,7 +203,7 @@ private struct ModeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             MiniTable(mode: mode, cloth: app.progress.cloth, balls: app.progress.ballSet, active: active)
-                .shadow(color: .black.opacity(0.3), radius: 5, y: 4)
+                .shadow(color: .black.opacity(0.45), radius: 12, y: 9)
                 .padding(.horizontal, 6)
                 .padding(.top, 4)
             VStack(alignment: .leading, spacing: 2) {

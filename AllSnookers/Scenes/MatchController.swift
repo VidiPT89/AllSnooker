@@ -26,6 +26,8 @@ final class MatchController {
         case strike(at: Vec, angle: Double, strength: Double)
         case cushion(at: Vec, strength: Double)
         case pocket(ball: Int, index: Int)
+        case hit(at: Vec, strength: Double)
+        case score(Int, at: Vec)
         case confetti
     }
 
@@ -517,9 +519,10 @@ final class MatchController {
             let item = world.events[seen]
             seen += 1
             switch item {
-            case .balls(_, _, let speed, _):
+            case .balls(_, _, let speed, let at):
                 let k = min(1, speed / 5)
                 if k > 0.004 { SoundEngine.shared.play(.balls(k)) }
+                if k > 0.22 { effects.append(.hit(at: at, strength: k)) }
                 if k > 0.1 { Haptics.shared.play(.impact(k * 0.7)) }
             case .cushion(_, let speed, let at, _):
                 let k = min(1, speed / 5)
@@ -571,6 +574,10 @@ final class MatchController {
             SoundEngine.shared.play(.score)
         }
         onShot?(g)
+        if report.points > 0 && report.foul == nil {
+            let spot = o.potted.last { $0.ball != 0 }.map { world.geometry.pockets[$0.pocket].mouth } ?? world.ball(cueBall)?.pos
+            if let spot { effects.append(.score(report.points, at: spot)) }
+        }
 
         let pots = o.potted.map(\.ball).filter { $0 != 0 }
         let won = report.frameWinner == player

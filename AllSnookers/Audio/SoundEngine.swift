@@ -85,15 +85,19 @@ final class SoundEngine: @unchecked Sendable {
     private func run() {
         guard wantsToRun, !engine.isRunning else { return }
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.ambient, options: [.mixWithOthers])
-        try? session.setActive(true)
-        if !built { build() }
+        do {
+            try session.setCategory(.ambient, options: [.mixWithOthers])
+            try session.setActive(true)
+        } catch {
+            // The audio service did not answer. Asking it for the hardware now would end the app: play in silence, try at the next start.
+            return
+        }
+        if !built { build(rate: session.sampleRate) }
         try? engine.start()
     }
 
-    private func build() {
+    private func build(rate hardware: Double) {
         built = true
-        let hardware = engine.outputNode.inputFormat(forBus: 0).sampleRate
         let rate = hardware > 0 ? hardware : 44_100
         guard let mono = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1) else { return }
         let node = AVAudioSourceNode(format: mono) { [lock] _, _, frames, list -> OSStatus in

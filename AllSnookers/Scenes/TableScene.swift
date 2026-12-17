@@ -29,6 +29,10 @@ final class TableScene: SKScene {
     private let eye = SKCameraNode()
     private var balls: [Int: BallNode] = [:]
     private var shadows: [Int: SKSpriteNode] = [:]
+    /// The light a fast ball leaves behind.
+    private var trails: [Int: SKSpriteNode] = [:]
+    private let tableShadow = SKSpriteNode(texture: TableScene.softRect)
+    private var entered = false
     private var dropping: Set<Int> = []
 
     private let cuePath = SKShapeNode(), ghost = SKShapeNode(), targetPath = SKShapeNode(), afterPath = SKShapeNode()
@@ -76,7 +80,7 @@ final class TableScene: SKScene {
         built = true
         BallNode.setCloth(style.cloth.rgb)
         addChild(root)
-        for (node, z) in [(tableNode as SKNode, 0), (zoneNode, 1), (shadowLayer, 2), (guideLayer, 3), (ballLayer, 4), (cueShadow, 6), (cueNode, 7), (fxLayer, 8)] {
+        for (node, z) in [(tableShadow as SKNode, -1), (tableNode, 0), (zoneNode, 1), (shadowLayer, 2), (guideLayer, 3), (ballLayer, 4), (cueShadow, 6), (cueNode, 7), (fxLayer, 8)] {
             node.zPosition = CGFloat(z)
             root.addChild(node)
         }
@@ -88,6 +92,7 @@ final class TableScene: SKScene {
         pocketRing.zPosition = 6
         addChild(eye)
         camera = eye
+        if !style.reduceMotion { root.alpha = 0 }
         layoutTable()
         controller.begin()
     }
@@ -118,6 +123,11 @@ final class TableScene: SKScene {
         }
         tableNode.size = CGSize(width: long * unit, height: wide * unit)
         tableNode.zRotation = portrait ? .pi / 2 : 0
+        // The picture keeps its soft edge whatever the size of the table.
+        let shade = CGSize(width: (portrait ? wide : long) * unit + 62, height: (portrait ? long : wide) * unit + 62)
+        tableShadow.size = shade
+        tableShadow.centerRect = CGRect(x: 0.4, y: 0.4, width: 0.2, height: 0.2)
+        tableShadow.position = CGPoint(x: 0, y: -6)
         cueNode.size = CGSize(width: unit * 1.42, height: max(5, unit * 0.030))
         cueNode.anchorPoint = CGPoint(x: 1, y: 0.5)
         cueShadow.size = cueNode.size
@@ -173,6 +183,7 @@ final class TableScene: SKScene {
         shadowLayer.removeAllChildren()
         balls = [:]
         shadows = [:]
+        trails = [:]
         dropping = []
         for b in controller.world.balls where b.state == .table { addBall(b, pop: false) }
         placeBalls()
@@ -206,12 +217,32 @@ final class TableScene: SKScene {
             revision = controller.tableRevision
             reconcile()
         }
+        if !entered { enter() }
         turnBalls()
         placeBalls()
         placeCue()
         drawGuide()
         runEffects()
         moveCamera(dt)
+    }
+
+    /// The lamp comes on, the table settles and the balls land one by one.
+    private func enter() {
+        entered = true
+        guard !style.reduceMotion else { return }
+        root.setScale(0.93)
+        let settle = SKAction.group([.fadeIn(withDuration: 0.35), .scale(to: 1, duration: 0.5)])
+        settle.timingMode = .easeOut
+        root.run(settle)
+        for (k, id) in balls.keys.sorted().enumerated() {
+            guard let node = balls[id], let shadow = shadows[id] else { continue }
+            let wait = SKAction.wait(forDuration: 0.18 + 0.022 * Double(k))
+            node.alpha = 0
+            node.setScale(1.19)
+            node.run(.sequence([wait, .group([.fadeIn(withDuration: 0.1), .sequence([.scale(to: 0.94, duration: 0.16), .scale(to: 1, duration: 0.08)])])]))
+            shadow.setScale(0.1)
+            shadow.run(.sequence([wait, .scale(to: 1, duration: 0.2)]))
+        }
     }
 
     /// After respots, frames and replays: adds what came back and removes what is gone.
@@ -226,8 +257,10 @@ final class TableScene: SKScene {
         guard !dropping.contains(id) else { return }
         balls[id]?.removeFromParent()
         shadows[id]?.removeFromParent()
+        trails[id]?.removeFromParent()
         balls[id] = nil
         shadows[id] = nil
+        trails[id] = nil
     }
 
     private func turnBalls() {
@@ -262,8 +295,63 @@ final class TableScene: SKScene {
                 shadow.alpha = 0.62 - lift * 0.3
             }
             node.light(-p.x / half * 0.75, -p.y / half * 0.75 + 0.18)
+            trail(b, at: p, d)
         }
     }
+
+    private func trail(_ b: Ball, at p: CGPoint, _ d: CGFloat) {
+        let speed = b.moving && !style.reduceMotion ? b.vel.length : 0
+        guard speed > 0.7 else {
+            trails[b.id]?.isHidden = true
+            return
+        }
+        let node: SKSpriteNode
+        if let old = trails[b.id] { node = old } else {
+            node = SKSpriteNode(texture: TableScene.streak)
+            node.anchorPoint = CGPoint(x: 1, y: 0.5)
+            node.color = BallLook.of(b.id, mode: controller.mode, set: style.balls, colourBlind: false).base.lighter(0.35).ui
+            node.colorBlendFactor = 1
+            node.blendMode = .add
+            node.zPosition = 0.5
+            shadowLayer.addChild(node)
+            trails[b.id] = node
+        }
+        let way = turned(b.vel)
+        node.isHidden = false
+        node.position = p
+        node.zRotation = CGFloat(way.angle)
+        node.size = CGSize(width: d * 0.5 + unit * CGFloat(min(0.55, speed * 0.075)), height: d * 0.92)
+        node.alpha = CGFloat(min(0.75, (speed - 0.7) * 0.32))
+    }
+
+    /// Bright at the head, gone at the tail.
+    private static let streak: SKTexture = {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let w = 128, h = 32
+        let image = UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: format).image { r in
+            for y in 0..<h {
+                let side = 1 - abs(Double(y) + 0.5 - Double(h) / 2) / (Double(h) / 2)
+                for x in stride(from: 0, to: w, by: 2) {
+                    let k = Double(x) / Double(w)
+                    r.cgContext.setFillColor(UIColor(white: 1, alpha: k * k * min(1, side * 1.6)).cgColor)
+                    r.cgContext.fill(CGRect(x: x, y: y, width: 2, height: 1))
+                }
+            }
+        }
+        return SKTexture(image: image)
+    }()
+
+    private static let softRect: SKTexture = {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 200, height: 200), format: format).image { r in
+            r.cgContext.setShadow(offset: .zero, blur: 34, color: UIColor(white: 0, alpha: 0.75).cgColor)
+            UIColor(white: 0, alpha: 1).setFill()
+            UIBezierPath(roundedRect: CGRect(x: 40, y: 40, width: 120, height: 120), cornerRadius: 16).fill()
+        }
+        return SKTexture(image: image)
+    }()
 
     private func placeCue() {
         let c = controller
@@ -413,6 +501,11 @@ final class TableScene: SKScene {
                 glow.run(.sequence([.fadeOut(withDuration: 0.22), .removeFromParent()]))
             case .pocket(let ball, let index):
                 dropBall(ball, index)
+            case .hit(let at, let strength):
+                guard !style.reduceMotion else { continue }
+                sparks(at: pt(at), count: Int(2 + 9 * strength), reach: 0.05 + 0.16 * strength, color: UIColor(hex: 0xFFD66B))
+            case .score(let points, let at):
+                rise("+\(points)", at: pt(at))
             case .confetti:
                 confetti()
             }
@@ -423,7 +516,9 @@ final class TableScene: SKScene {
         guard let node = balls[id] else { return }
         let hole = controller.world.geometry.pockets[index]
         shadows[id]?.removeFromParent()
+        trails[id]?.removeFromParent()
         shadows[id] = nil
+        trails[id] = nil
         balls[id] = nil
         let target = pt(hole.centre)
         node.run(.sequence([
@@ -438,6 +533,40 @@ final class TableScene: SKScene {
         halo.fillColor = .clear
         fxLayer.addChild(halo)
         halo.run(.sequence([.group([.scale(to: 1.9, duration: 0.4), .fadeOut(withDuration: 0.4)]), .removeFromParent()]))
+        if id != 0 {
+            sparks(at: target, count: 14, reach: 0.22, color: BallLook.of(id, mode: controller.mode, set: style.balls, colourBlind: false).base.lighter(0.4).ui)
+        }
+    }
+
+    /// Thin sparks that fly out and die, like the ones in the logo.
+    private func sparks(at p: CGPoint, count: Int, reach: Double, color: UIColor) {
+        for _ in 0..<count {
+            let angle = CGFloat.random(in: 0...(2 * .pi)), far = unit * CGFloat(reach) * .random(in: 0.5...1.15), time = Double.random(in: 0.22...0.5)
+            let n = SKSpriteNode(texture: TableScene.streak, size: CGSize(width: unit * .random(in: 0.025...0.06), height: max(1.6, unit * 0.007)))
+            n.color = color
+            n.colorBlendFactor = 1
+            n.blendMode = .add
+            n.position = p
+            n.zRotation = angle
+            fxLayer.addChild(n)
+            let fly = SKAction.moveBy(x: cos(angle) * far, y: sin(angle) * far, duration: time)
+            fly.timingMode = .easeOut
+            n.run(.sequence([.group([fly, .fadeOut(withDuration: time), .scaleX(to: 0.3, duration: time)]), .removeFromParent()]))
+        }
+    }
+
+    /// The points of a shot, rising from where it was made.
+    private func rise(_ text: String, at p: CGPoint) {
+        let base = UIFont.systemFont(ofSize: max(22, unit * 0.11), weight: .black)
+        let font = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 0) } ?? base
+        let n = SKLabelNode(attributedText: NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: UIColor(hex: 0xFCBB00), .strokeColor: UIColor(hex: 0x3A1E00), .strokeWidth: -4]))
+        n.verticalAlignmentMode = .center
+        n.position = CGPoint(x: p.x * 0.82, y: p.y * 0.9)
+        n.setScale(0.4)
+        fxLayer.addChild(n)
+        let up = SKAction.moveBy(x: 0, y: style.reduceMotion ? 0 : unit * 0.16, duration: 0.95)
+        up.timingMode = .easeOut
+        n.run(.sequence([.group([up, .sequence([.scale(to: 1.15, duration: 0.14), .scale(to: 1, duration: 0.1), .wait(forDuration: 0.4), .fadeOut(withDuration: 0.31)])]), .removeFromParent()]))
     }
 
     private func puff(_ at: CGPoint, toward: CGPoint, color: UIColor, size: CGFloat, time: TimeInterval) {

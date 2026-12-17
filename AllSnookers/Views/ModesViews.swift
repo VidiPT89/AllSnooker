@@ -11,13 +11,10 @@ struct AcademyView: View {
     var body: some View {
         Screen(title: app.t[.academy], subtitle: app.t[.academySub]) {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 12)], spacing: 12) {
-                ForEach(Lesson.allCases) { lesson in
+                ForEach(Array(Lesson.allCases.enumerated()), id: \.element) { i, lesson in
                     Button { app.open(.lesson(lesson)) } label: {
                         HStack(spacing: 14) {
-                            Image(systemName: AcademyView.icons[lesson] ?? "circle")
-                                .font(.system(size: 24, weight: .bold))
-                                .foregroundStyle(Palette.orange)
-                                .frame(width: 40)
+                            BallBadge(icon: AcademyView.icons[lesson] ?? "circle", rgb: BallBadge.colour(i), size: 54)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(app.t.name(lesson)).font(Typo.heading).foregroundStyle(Palette.text)
                                 Text(app.t.text(lesson)).font(.caption).foregroundStyle(Palette.secondaryText).lineLimit(3).multilineTextAlignment(.leading)
@@ -30,6 +27,7 @@ struct AcademyView: View {
                     }
                     .buttonStyle(PressableStyle())
                     .accessibilityIdentifier("lesson.\(lesson.rawValue)")
+                    .rise()
                 }
             }
         }
@@ -61,6 +59,7 @@ struct ChallengesView: View {
                     .disabled(!open)
                     .accessibilityHint(open ? "" : app.t[.locked])
                     .accessibilityIdentifier("challenge.\(i + 1)")
+                    .rise()
                 }
             }
         }
@@ -178,7 +177,7 @@ private struct ShareCard: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            Wordmark(size: 34, color: .white)
+            Wordmark(size: 34, onDark: true)
             Text("\(title) · \(date)").font(Typo.label).foregroundStyle(.white.opacity(0.75))
             LayoutPreview(layout: layout)
             StarsView(count: stars, size: 30)
@@ -187,7 +186,7 @@ private struct ShareCard: View {
         }
         .padding(24)
         .frame(width: 360)
-        .background(LinearGradient(colors: [Color(hex: 0x1A1210), Palette.ink], startPoint: .top, endPoint: .bottom))
+        .background(LinearGradient(colors: [Color(hex: 0x0E5A38), Palette.night], startPoint: .top, endPoint: .bottom))
     }
 }
 
@@ -201,30 +200,35 @@ struct TournamentView: View {
             if let cup = app.progress.tournament {
                 bracket(cup)
             } else {
-                VStack(alignment: .leading, spacing: 12) {
-                    SectionTitle(text: t[.chooseGame])
+                Trophy()
+                    .frame(width: 108, height: 108)
+                    .background(Rays().frame(width: 220, height: 220))
+                    .padding(.vertical, 6)
+                SectionTitle(text: t[.chooseGame])
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 10)], spacing: 10) {
                     ForEach(GameMode.allCases) { item in
                         Button {
                             SoundEngine.shared.play(.tick)
                             withAnimation(Motion.button) { mode = item }
                         } label: {
-                            HStack {
-                                Text(t.name(item)).font(Typo.label).foregroundStyle(Palette.text)
-                                Spacer()
-                                if let n = app.progress.cups[item.rawValue], n > 0 { Label("\(n)", systemImage: "trophy.fill").font(Typo.caption).foregroundStyle(Palette.accentText) }
-                                Image(systemName: mode == item ? "largecircle.fill.circle" : "circle").foregroundStyle(mode == item ? Palette.orange : Palette.faintText)
+                            VStack(spacing: 10) {
+                                MiniTable(mode: item, cloth: app.progress.cloth, balls: app.progress.ballSet, active: mode == item && app.session == nil)
+                                HStack {
+                                    Text(t.name(item)).font(Typo.label).foregroundStyle(Palette.text).lineLimit(1).minimumScaleFactor(0.8)
+                                    Spacer(minLength: 2)
+                                    if let n = app.progress.cups[item.rawValue], n > 0 { Label("\(n)", systemImage: "trophy.fill").font(Typo.caption).foregroundStyle(Palette.accentText) }
+                                }
                             }
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
+                            .card(padding: 8, radius: 18)
+                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.orange, lineWidth: mode == item ? 2.5 : 0))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressableStyle())
                         .accessibilityAddTraits(mode == item ? .isSelected : [])
                     }
-                    Button { withAnimation(Motion.surface) { app.progress.tournament = Tournament(mode: mode, seed: .random(in: 1...UInt64(UInt32.max))) } } label: { Text(t[.startTournament]) }
-                        .buttonStyle(PrimaryButtonStyle(tall: true))
-                        .accessibilityIdentifier("tournament.start")
                 }
-                .card()
+                Button { withAnimation(Motion.surface) { app.progress.tournament = Tournament(mode: mode, seed: .random(in: 1...UInt64(UInt32.max))) } } label: { Text(t[.startTournament]) }
+                    .buttonStyle(PrimaryButtonStyle(tall: true))
+                    .accessibilityIdentifier("tournament.start")
             }
         }
     }
@@ -236,6 +240,7 @@ struct TournamentView: View {
             Trophy()
                 .frame(width: 96, height: 96)
                 .saturation(cup.status == .won ? 1 : 0.35)
+                .background { if cup.status == .won { Rays().frame(width: 260, height: 260) } }
                 .opacity(cup.status == .lost ? 0.45 : 1)
             Text(cup.status == .won ? t[.cupWon] : cup.status == .lost ? t[.cupLost] : t.name(cup.mode))
                 .font(Typo.heading)

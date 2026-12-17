@@ -61,6 +61,15 @@ final class AllSnookersUITests: XCTestCase {
         XCTAssertFalse(element("credit.author").exists)
     }
 
+    func testSwipingToAnotherGame() {
+        launch()
+        wait("mode.eightBall").swipeLeft()
+        Thread.sleep(forTimeInterval: 1)
+        element("home.play").tap()
+        wait("setup.start")
+        XCTAssertEqual(app.navigationBars.firstMatch.identifier, "9-Ball")
+    }
+
     func testStartPauseLeaveAndResume() {
         launch()
         startMatchForTwo()

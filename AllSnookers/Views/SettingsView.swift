@@ -53,7 +53,7 @@ struct SettingsView: View {
                 }
                 section(.about) {
                     VStack(spacing: 10) {
-                        AppLogo(size: 76)
+                        AppLogo(size: 110, shines: true)
                         Wordmark(size: 28)
                         Text("\(t[.version]) \(version)").font(.footnote).foregroundStyle(Palette.secondaryText)
                         Credits(linked: true)
