@@ -16,32 +16,46 @@ struct ChromeBackground: View {
     var body: some View {
         let dark = scheme == .dark
         TimelineView(.animation(minimumInterval: 1 / 24, paused: reduceMotion || app.session != nil)) { timeline in
-            let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-            Canvas { c, size in
-                let reach = max(size.width, size.height)
-                func glow(_ p: CGPoint, _ radius: Double, _ color: Color, _ strength: Double) {
-                    c.fill(Path(ellipseIn: CGRect(x: p.x - radius, y: p.y - radius, width: 2 * radius, height: 2 * radius)),
-                           with: .radialGradient(Gradient(colors: [color.opacity(strength), color.opacity(0)]), center: p, startRadius: 0, endRadius: radius))
-                }
-                glow(CGPoint(x: size.width * (0.20 + 0.10 * sin(t * 0.11)), y: size.height * (0.12 + 0.05 * cos(t * 0.09))), reach * 0.62, Color(hex: 0x14965A), dark ? 0.34 : 0.20)
-                glow(CGPoint(x: size.width * (0.92 + 0.08 * cos(t * 0.13)), y: size.height * (0.04 + 0.05 * sin(t * 0.10))), reach * 0.34, Palette.amber, dark ? 0.10 : 0.16)
-                glow(CGPoint(x: size.width * (0.75 + 0.12 * sin(t * 0.07)), y: size.height * (0.96 + 0.04 * cos(t * 0.12))), reach * 0.55, Color(hex: 0x0E7A45), dark ? 0.26 : 0.14)
-                for (k, b) in ChromeBackground.balls.enumerated() {
-                    let phase = Double(k) * 1.7
-                    let p = CGPoint(x: size.width * (b.x + 0.09 * sin(t * b.pace * 2.2 + phase)), y: size.height * (b.y + 0.07 * cos(t * b.pace * 1.7 + phase)))
-                    let r = min(size.width, size.height) * b.size / 2
-                    let rect = CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)
-                    let light = CGPoint(x: p.x - r * 0.3, y: p.y - r * 0.35)
-                    c.fill(Path(ellipseIn: rect), with: .radialGradient(
-                        Gradient(stops: [.init(color: b.rgb.lighter(0.5).color.opacity(dark ? 0.17 : 0.22), location: 0), .init(color: b.rgb.color.opacity(dark ? 0.11 : 0.14), location: 0.55),
-                                         .init(color: b.rgb.color.opacity(0), location: 1)]),
-                        center: light, startRadius: 0, endRadius: r * 1.25))
-                }
-            }
+            let t: Double = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            Canvas { context, size in ChromeBackground.draw(context, size, t, dark) }
         }
         .background(LinearGradient(colors: [Palette.chrome2, Palette.chrome], startPoint: .top, endPoint: .bottom))
         .ignoresSafeArea()
         .accessibilityHidden(true)
+    }
+
+    private static func glow(_ c: GraphicsContext, _ p: CGPoint, _ radius: CGFloat, _ color: Color, _ strength: Double) {
+        let rect = CGRect(x: p.x - radius, y: p.y - radius, width: 2 * radius, height: 2 * radius)
+        let fade = Gradient(colors: [color.opacity(strength), color.opacity(0)])
+        c.fill(Path(ellipseIn: rect), with: .radialGradient(fade, center: p, startRadius: 0, endRadius: radius))
+    }
+
+    private static func draw(_ c: GraphicsContext, _ size: CGSize, _ t: Double, _ dark: Bool) {
+        let w: CGFloat = size.width, h: CGFloat = size.height
+        let reach: CGFloat = max(w, h), small: CGFloat = min(w, h)
+        let green = Color(hex: 0x14965A), deep = Color(hex: 0x0E7A45)
+        let x1: CGFloat = 0.20 + 0.10 * CGFloat(sin(t * 0.11)), y1: CGFloat = 0.12 + 0.05 * CGFloat(cos(t * 0.09))
+        let x2: CGFloat = 0.92 + 0.08 * CGFloat(cos(t * 0.13)), y2: CGFloat = 0.04 + 0.05 * CGFloat(sin(t * 0.10))
+        let x3: CGFloat = 0.75 + 0.12 * CGFloat(sin(t * 0.07)), y3: CGFloat = 0.96 + 0.04 * CGFloat(cos(t * 0.12))
+        glow(c, CGPoint(x: w * x1, y: h * y1), reach * 0.62, green, dark ? 0.34 : 0.20)
+        glow(c, CGPoint(x: w * x2, y: h * y2), reach * 0.34, Palette.amber, dark ? 0.10 : 0.16)
+        glow(c, CGPoint(x: w * x3, y: h * y3), reach * 0.55, deep, dark ? 0.26 : 0.14)
+        let bright: Double = dark ? 0.17 : 0.22, soft: Double = dark ? 0.11 : 0.14
+        for (k, b) in balls.enumerated() {
+            let phase = Double(k) * 1.7
+            let dx: CGFloat = CGFloat(b.x + 0.09 * sin(t * b.pace * 2.2 + phase))
+            let dy: CGFloat = CGFloat(b.y + 0.07 * cos(t * b.pace * 1.7 + phase))
+            let p = CGPoint(x: w * dx, y: h * dy)
+            let r: CGFloat = small * CGFloat(b.size) / 2
+            let rect = CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)
+            let light = CGPoint(x: p.x - r * 0.3, y: p.y - r * 0.35)
+            let stops: [Gradient.Stop] = [
+                Gradient.Stop(color: b.rgb.lighter(0.5).color.opacity(bright), location: 0),
+                Gradient.Stop(color: b.rgb.color.opacity(soft), location: 0.55),
+                Gradient.Stop(color: b.rgb.color.opacity(0), location: 1),
+            ]
+            c.fill(Path(ellipseIn: rect), with: .radialGradient(Gradient(stops: stops), center: light, startRadius: 0, endRadius: r * 1.25))
+        }
     }
 }
 
