@@ -1,8 +1,8 @@
 import XCTest
-#if canImport(SnookersCore)
-@testable import SnookersCore
+#if canImport(SnookerCore)
+@testable import SnookerCore
 #else
-@testable import AllSnookers
+@testable import AllSnooker
 #endif
 
 final class EightBallTests: XCTestCase {

@@ -211,7 +211,7 @@ enum Catalogue {
         .dailySub: ("A mesma mesa para toda a gente, uma por dia.", "The same table for everyone, one a day."),
         .streakDays: ("%d dias seguidos", "%d-day streak"), .ballsLeft: ("Faltam %d", "%d to go"), .ballsCount: ("%d bolas", "%d balls"),
         .dailyDone: ("Já limpaste a mesa de hoje", "Today's table is cleared"),
-        .shareText: ("Mesa do Dia do AllSnookers, %@: limpa em %@.", "AllSnookers Table of the Day, %@: cleared in %@."),
+        .shareText: ("Mesa do Dia do AllSnooker, %@: limpa em %@.", "AllSnooker Table of the Day, %@: cleared in %@."),
         .dailyNotYet: ("Uma tacada por bola vale três estrelas.", "One shot per ball is worth three stars."), .best: ("Melhor: %@", "Best: %@"),
 
         .tournamentSub: ("Quatro rondas, quatro adversários, uma taça.", "Four rounds, four rivals, one cup."), .chooseGame: ("Escolhe o jogo", "Choose the game"),

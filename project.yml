@@ -1,4 +1,4 @@
-name: AllSnookers
+name: AllSnooker
 options:
   bundleIdPrefix: dev.ividi
   deploymentTarget:
@@ -15,15 +15,15 @@ settings:
     Debug:
       SWIFT_OPTIMIZATION_LEVEL: "-O"
 targets:
-  AllSnookers:
+  AllSnooker:
     type: application
     platform: iOS
     sources:
-      - path: AllSnookers
+      - path: AllSnooker
     info:
-      path: AllSnookers/Info.plist
+      path: AllSnooker/Info.plist
       properties:
-        CFBundleDisplayName: AllSnookers
+        CFBundleDisplayName: AllSnooker
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
@@ -47,46 +47,46 @@ targets:
           UIApplicationSupportsMultipleScenes: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.ividi.allsnookers
-        PRODUCT_NAME: AllSnookers
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ividi.allsnooker
+        PRODUCT_NAME: AllSnooker
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
-  AllSnookersTests:
+  AllSnookerTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: AllSnookersTests
+      - path: AllSnookerTests
     dependencies:
-      - target: AllSnookers
+      - target: AllSnooker
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.ividi.allsnookers.tests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ividi.allsnooker.tests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/AllSnookers.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AllSnookers
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/AllSnooker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AllSnooker
         BUNDLE_LOADER: $(TEST_HOST)
-  AllSnookersUITests:
+  AllSnookerUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: AllSnookersUITests
+      - path: AllSnookerUITests
     dependencies:
-      - target: AllSnookers
+      - target: AllSnooker
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.ividi.allsnookers.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ividi.allsnooker.uitests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: AllSnookers
+        TEST_TARGET_NAME: AllSnooker
 schemes:
-  AllSnookers:
+  AllSnooker:
     build:
       targets:
-        AllSnookers: all
-        AllSnookersTests: [test]
-        AllSnookersUITests: [test]
+        AllSnooker: all
+        AllSnookerTests: [test]
+        AllSnookerUITests: [test]
     test:
       targets:
-        - AllSnookersTests
-        - AllSnookersUITests
+        - AllSnookerTests
+        - AllSnookerUITests

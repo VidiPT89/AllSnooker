@@ -252,5 +252,5 @@ final class AppModel {
 enum Links {
     static let site = URL(string: "https://ividi.dev/")!
     static let github = URL(string: "https://github.com/VidiPT89/")!
-    static let privacy = URL(string: "https://github.com/VidiPT89/AllSnookers/blob/main/PRIVACY.md")!
+    static let privacy = URL(string: "https://github.com/VidiPT89/AllSnooker/blob/main/PRIVACY.md")!
 }

@@ -134,7 +134,6 @@ struct Game: Codable, Equatable {
     // Snooker
     var on = SnookerOn.red
     var freeBall = false
-    var offender: Int?
     var previous: [Spot]?
     var previousOn: SnookerOn?
     var missCount = 0
@@ -185,7 +184,6 @@ struct Game: Codable, Equatable {
         pushAvailable = false
         on = .red
         freeBall = false
-        offender = nil
         previous = nil
         previousOn = nil
         missCount = 0

@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/icon.png" width="160" alt="AllSnookers app icon"></p>
+<p align="center"><img src="docs/icon.png" width="160" alt="AllSnooker app icon"></p>
 
-# 🎱 AllSnookers
+# 🎱 AllSnooker
 
 > Chalk on the tip, a lamp over the cloth and fifteen balls waiting for the break. The café pool table, the snooker hall and the carom table, all in your hand, for iPhone and iPad.
 
-[![Report Bug](https://img.shields.io/badge/Report-Bug-red)](https://github.com/VidiPT89/AllSnookers/issues) [![Request Feature](https://img.shields.io/badge/Request-Feature-blue)](https://github.com/VidiPT89/AllSnookers/issues)
+[![Report Bug](https://img.shields.io/badge/Report-Bug-red)](https://github.com/VidiPT89/AllSnooker/issues) [![Request Feature](https://img.shields.io/badge/Request-Feature-blue)](https://github.com/VidiPT89/AllSnooker/issues)
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="230" alt="Home screen">
@@ -65,24 +65,24 @@
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/VidiPT89/AllSnookers.git
-   cd AllSnookers
+   git clone https://github.com/VidiPT89/AllSnooker.git
+   cd AllSnooker
    ```
 
 2. Open the project:
 
    ```bash
-   open AllSnookers.xcodeproj
+   open AllSnooker.xcodeproj
    ```
 
-3. Select the `AllSnookers` scheme and run with `⌘R`.
+3. Select the `AllSnooker` scheme and run with `⌘R`.
 
 For a physical device, set your own team in `DEVELOPMENT_TEAM` in `project.yml` (then `xcodegen generate`) or under Signing & Capabilities.
 
 To build without signing:
 
 ```bash
-xcodebuild -project AllSnookers.xcodeproj -scheme AllSnookers \
+xcodebuild -project AllSnooker.xcodeproj -scheme AllSnooker \
   -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
@@ -112,7 +112,7 @@ In Xcode, `⌘U` runs those same tests plus interface tests on the simulator: th
 
 ## 📚 Rules
 
-For reference, the published rules of each game: [Portuguese pool](https://www.fpbilhar.pt/), [international pool and blackball](https://wpapool.com/rules/) and [snooker](https://www.wpbsa.com/rules/). The app leaves out what only a referee can judge, such as intent or a foot on the floor, and does not call stalemates or declared safeties. AllSnookers is an independent project, with no link to these organisations.
+For reference, the published rules of each game: [Portuguese pool](https://www.fpbilhar.pt/), [international pool and blackball](https://wpapool.com/rules/) and [snooker](https://www.wpbsa.com/rules/). The app leaves out what only a referee can judge, such as intent or a foot on the floor, and does not call stalemates or declared safeties. AllSnooker is an independent project, with no link to these organisations.
 
 ## 📄 License
 
@@ -127,7 +127,7 @@ Distributed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ## 🤝 Contributing
 
-Issues and feature requests are welcome on the [issues page](https://github.com/VidiPT89/AllSnookers/issues).
+Issues and feature requests are welcome on the [issues page](https://github.com/VidiPT89/AllSnooker/issues).
 
 ---
 

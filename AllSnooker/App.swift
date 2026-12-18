@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct AllSnookersApp: App {
+struct AllSnookerApp: App {
     @State private var app = AppModel()
     @Environment(\.scenePhase) private var scenePhase
 

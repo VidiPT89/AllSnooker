@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "EF1FB0729D3276911CCAB3DB"
-               BuildableName = "AllSnookers.app"
-               BlueprintName = "AllSnookers"
-               ReferencedContainer = "container:AllSnookers.xcodeproj">
+               BlueprintIdentifier = "069245F3AD2922A92E1F0726"
+               BuildableName = "AllSnooker.app"
+               BlueprintName = "AllSnooker"
+               ReferencedContainer = "container:AllSnooker.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -29,10 +29,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7283F19B7F42F3F9B68F977D"
-               BuildableName = "AllSnookersTests.xctest"
-               BlueprintName = "AllSnookersTests"
-               ReferencedContainer = "container:AllSnookers.xcodeproj">
+               BlueprintIdentifier = "29C30ECDB754A54BDDAD4A30"
+               BuildableName = "AllSnookerTests.xctest"
+               BlueprintName = "AllSnookerTests"
+               ReferencedContainer = "container:AllSnooker.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -43,10 +43,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7FB03FDE3B232BAD3281D356"
-               BuildableName = "AllSnookersUITests.xctest"
-               BlueprintName = "AllSnookersUITests"
-               ReferencedContainer = "container:AllSnookers.xcodeproj">
+               BlueprintIdentifier = "536CEBE15B29F5FA1A0BC949"
+               BuildableName = "AllSnookerUITests.xctest"
+               BlueprintName = "AllSnookerUITests"
+               ReferencedContainer = "container:AllSnooker.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -60,10 +60,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "EF1FB0729D3276911CCAB3DB"
-            BuildableName = "AllSnookers.app"
-            BlueprintName = "AllSnookers"
-            ReferencedContainer = "container:AllSnookers.xcodeproj">
+            BlueprintIdentifier = "069245F3AD2922A92E1F0726"
+            BuildableName = "AllSnooker.app"
+            BlueprintName = "AllSnooker"
+            ReferencedContainer = "container:AllSnooker.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -72,10 +72,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7283F19B7F42F3F9B68F977D"
-               BuildableName = "AllSnookersTests.xctest"
-               BlueprintName = "AllSnookersTests"
-               ReferencedContainer = "container:AllSnookers.xcodeproj">
+               BlueprintIdentifier = "29C30ECDB754A54BDDAD4A30"
+               BuildableName = "AllSnookerTests.xctest"
+               BlueprintName = "AllSnookerTests"
+               ReferencedContainer = "container:AllSnooker.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -83,10 +83,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7FB03FDE3B232BAD3281D356"
-               BuildableName = "AllSnookersUITests.xctest"
-               BlueprintName = "AllSnookersUITests"
-               ReferencedContainer = "container:AllSnookers.xcodeproj">
+               BlueprintIdentifier = "536CEBE15B29F5FA1A0BC949"
+               BuildableName = "AllSnookerUITests.xctest"
+               BlueprintName = "AllSnookerUITests"
+               ReferencedContainer = "container:AllSnooker.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -107,10 +107,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "EF1FB0729D3276911CCAB3DB"
-            BuildableName = "AllSnookers.app"
-            BlueprintName = "AllSnookers"
-            ReferencedContainer = "container:AllSnookers.xcodeproj">
+            BlueprintIdentifier = "069245F3AD2922A92E1F0726"
+            BuildableName = "AllSnooker.app"
+            BlueprintName = "AllSnooker"
+            ReferencedContainer = "container:AllSnooker.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -124,10 +124,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "EF1FB0729D3276911CCAB3DB"
-            BuildableName = "AllSnookers.app"
-            BlueprintName = "AllSnookers"
-            ReferencedContainer = "container:AllSnookers.xcodeproj">
+            BlueprintIdentifier = "069245F3AD2922A92E1F0726"
+            BuildableName = "AllSnooker.app"
+            BlueprintName = "AllSnooker"
+            ReferencedContainer = "container:AllSnooker.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

@@ -27,7 +27,6 @@ extension Game {
         let wasFree = freeBall
         isBreak = false
         freeBall = false
-        offender = nil
 
         let first = o.firstContact
         let nominated: Int? = {
@@ -88,7 +87,6 @@ extension Game {
             let isMiss = missed && !needed && !o.cuePotted && (couldSee || missCount == 0) && missCount < 2
             turn = q
             visits = 1
-            offender = p
             if o.cuePotted || o.off.contains(0) {
                 inHand = .baulk
                 bringCueBack()

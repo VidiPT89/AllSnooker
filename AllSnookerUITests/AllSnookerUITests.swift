@@ -1,6 +1,6 @@
 import XCTest
 
-final class AllSnookersUITests: XCTestCase {
+final class AllSnookerUITests: XCTestCase {
     private var app: XCUIApplication!
 
     override func setUp() {

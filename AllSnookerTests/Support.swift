@@ -1,8 +1,8 @@
 import Foundation
-#if canImport(SnookersCore)
-@testable import SnookersCore
+#if canImport(SnookerCore)
+@testable import SnookerCore
 #else
-@testable import AllSnookers
+@testable import AllSnooker
 #endif
 
 func world(_ table: TableKind = .international, _ balls: [(Int, Double, Double)]) -> World {

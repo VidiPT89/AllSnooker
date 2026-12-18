@@ -87,7 +87,7 @@ struct HomeView: View {
                 .scrollTargetLayout()
             }
             .scrollTargetBehavior(.viewAligned)
-            .scrollPosition(id: Binding(get: { app.selectedMode }, set: { if let mode = $0 { app.selectedMode = mode } }), anchor: .center)
+            .scrollPosition(id: Binding(get: { app.selectedMode }, set: { if let mode = $0 { app.selectedMode = mode } }))
             .contentMargins(.horizontal, margin, for: .scrollContent)
             .scrollIndicators(.hidden)
             .frame(height: card * 0.56 + 76)

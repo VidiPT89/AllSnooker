@@ -238,13 +238,13 @@ struct Wordmark: View {
     var body: some View {
         let silver = onDark || scheme == .dark
         (Text("All").foregroundStyle(LinearGradient(colors: [Palette.amber, Palette.orange, Palette.orangeDeep], startPoint: .top, endPoint: .bottom))
-            + Text("Snookers").foregroundStyle(LinearGradient(colors: silver ? [.white, Color(hex: 0xDDE3EA), Color(hex: 0x9AA6B4)] : [Color(hex: 0x1F4A37), Color(hex: 0x0B2A1D)],
+            + Text("Snooker").foregroundStyle(LinearGradient(colors: silver ? [.white, Color(hex: 0xDDE3EA), Color(hex: 0x9AA6B4)] : [Color(hex: 0x1F4A37), Color(hex: 0x0B2A1D)],
                                                                startPoint: .top, endPoint: .bottom)))
             .font(.system(size: size, weight: .black).italic())
             .tracking(-size * 0.035)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .accessibilityLabel("AllSnookers")
+            .accessibilityLabel("AllSnooker")
     }
 }
 
@@ -345,6 +345,6 @@ struct AppLogo: View {
             .clipShape(shape)
             .overlay(shape.strokeBorder(Palette.amber.opacity(0.35), lineWidth: max(0.5, size / 160)).allowsHitTesting(false))
             .shadow(color: .black.opacity(0.35), radius: size * 0.1, y: size * 0.04)
-            .accessibilityLabel("AllSnookers")
+            .accessibilityLabel("AllSnooker")
     }
 }
